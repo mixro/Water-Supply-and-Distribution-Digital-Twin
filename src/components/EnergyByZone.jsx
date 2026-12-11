@@ -43,7 +43,7 @@ export default function EnergyByZone({ rows, height = 260 }) {
               radius={i === ENERGY_PARTS.length - 1 ? [0, 4, 4, 0] : 0}
               isAnimationActive={false}
             >
-              {i === ENERGY_PARTS.length - 1 && <LabelList dataKey="total" position="right" fill="#e4edf8" fontSize={11} formatter={(v) => v.toFixed(2)} />}
+              {i === ENERGY_PARTS.length - 1 && <LabelList dataKey="total" position="right" fill="var(--text)" fontSize={11} formatter={(v) => v.toFixed(2)} />}
             </Bar>
           ))}
         </BarChart>

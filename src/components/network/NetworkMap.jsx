@@ -108,8 +108,8 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
           <path d="M25 0H0V25" fill="none" stroke="rgba(117,144,178,0.07)" strokeWidth="1" />
         </pattern>
         <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0b2a47" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#0a3354" />
+          <stop offset="0" style={{ stopColor: 'var(--map-ocean-1)', stopOpacity: 0.9 }} />
+          <stop offset="1" style={{ stopColor: 'var(--map-ocean-2)' }} />
         </linearGradient>
         <radialGradient id="glow">
           <stop offset="0" stopColor="#22d3ee" stopOpacity="0.9" />
@@ -126,14 +126,14 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
       </defs>
 
       {/* base map */}
-      <rect width={MAP.width} height={MAP.height} fill="#0a1626" />
+      <rect width={MAP.width} height={MAP.height} style={{ fill: 'var(--map-bg)' }} />
       <rect width={MAP.width} height={MAP.height} fill="url(#grid)" />
       <path d="M790,0 C805,90 788,180 806,250 C832,322 902,360 940,420 C966,462 984,520 1000,545 L1000,0 Z" fill="url(#ocean)" />
-      <path d="M790,0 C805,90 788,180 806,250 C832,322 902,360 940,420 C966,462 984,520 1000,545" fill="none" stroke="#1f5a85" strokeWidth="1.5" />
+      <path d="M790,0 C805,90 788,180 806,250 C832,322 902,360 940,420 C966,462 984,520 1000,545" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="1.5" />
       <text x="905" y="150" className="map-label ocean">INDIAN OCEAN</text>
-      <path d="M0,40 C40,70 18,150 46,210 C70,262 30,330 44,380 C58,430 22,500 40,650" fill="none" stroke="#1b4f78" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
+      <path d="M0,40 C40,70 18,150 46,210 C70,262 30,330 44,380 C58,430 22,500 40,650" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="5" strokeLinecap="round" opacity="0.8" />
       <text x="18" y="560" className="map-label river" transform="rotate(-80 18 560)">RUVU RIVER</text>
-      <path d="M520,650 C580,580 620,540 650,505" fill="none" stroke="#1b4f78" strokeWidth="3" opacity="0.7" />
+      <path d="M520,650 C580,580 620,540 650,505" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="3" opacity="0.7" />
 
       {/* pressure halos */}
       {pressure &&
@@ -153,7 +153,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
             <title>{`${p.name}\n${fmt(ps.flow)} m³/h · ${(ps.velocity ?? 0).toFixed(2)} m/s · DN${p.diameter}`}</title>
             <path d={paths[p.id]} className="pipe-hit" strokeWidth={w + 14} />
             <path d={paths[p.id]} className="pipe-shell" strokeWidth={w + 3} />
-            <path ref={(el) => (pathRefs.current[p.id] = el)} d={paths[p.id]} className="pipe-core" strokeWidth={w} style={{ stroke: active ? '#0e4a6e' : '#18263a' }} />
+            <path ref={(el) => (pathRefs.current[p.id] = el)} d={paths[p.id]} className="pipe-core" strokeWidth={w} style={{ stroke: active ? 'var(--pipe-core)' : 'var(--pipe-idle)' }} />
             {flow && (
               <path
                 ref={(el) => (dashRefs.current[p.id] = el)}
@@ -232,7 +232,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
             <title>{`${r.name}\n${(rs.pct * 100).toFixed(0)} % · ${fmt(rs.volume)} m³`}</title>
             <rect x={r.x - 21} y={r.y - 19} width="42" height="38" rx="8" className="node-bg" />
             <g clipPath={`url(#clip-${r.id})`}>
-              <rect x={r.x - 17} y={r.y - 15} width="34" height="30" fill="#0a1a2c" />
+              <rect x={r.x - 17} y={r.y - 15} width="34" height="30" style={{ fill: 'var(--map-land)' }} />
               <g transform={`translate(0 ${(r.y + 15 - h).toFixed(1)})`}>
                 <g className="wave">
                   <path d={`M${r.x - 60},0 q8.5,-3 17,0 t17,0 t17,0 t17,0 t17,0 t17,0 t17,0 t17,0 V40 H${r.x - 60} Z`} className="tank-water" />

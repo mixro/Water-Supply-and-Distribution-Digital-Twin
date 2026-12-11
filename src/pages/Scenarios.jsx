@@ -206,7 +206,7 @@ export default function Scenarios() {
             </button>
             <button className="btn" disabled={!stack.length} onClick={applyLive}><Radio /> Apply to live twin</button>
             <button className="btn ghost" onClick={actions.resetScenario}><RotateCcw /> Reset live twin</button>
-            {error && <div className="small" style={{ color: '#ff9a9a' }}>{error}</div>}
+            {error && <div className="small" style={{ color: 'var(--crit-text)' }}>{error}</div>}
           </div>
         </Card>
       </div>

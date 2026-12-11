@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Polyline, Marker, Tooltip, useMap, useMapEvent
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { plants, stations, reservoirs, zones, pipelines, byId } from '../../sim/network.js';
+import { useTheme } from '../../theme/ThemeContext.jsx';
 import { GEO, GEO_PATHS, GEO_CENTER, GEO_ZOOM, BASEMAPS } from '../../sim/geo.js';
 import { ICON_SVG, iconForAsset } from '../icons/assetIcons.js';
 import { pipeWidth, pointAlong } from './geometry.js';
@@ -148,7 +149,10 @@ function FitOnce() {
   return null;
 }
 
-export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, basemap = 'dark', height = 560, interactive = true }) {
+const PIPE_DARK = { casing: '#03070d', casingOpacity: 0.9, core: '#0e5a85', idle: '#1c2a3d', trans: '#22d3ee', dist: '#7fe3f5' };
+const PIPE_LIGHT = { casing: '#ffffff', casingOpacity: 0.95, core: '#9fd3ee', idle: '#c9d4e0', trans: '#0284c7', dist: '#0891b2' };
+
+export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, basemap = 'canvas', height = 560, interactive = true }) {
   const { flow = true, labels = true, truth = false, pressure = true } = lay;
   const flowLayers = useRef({});
   const live = useRef({});
@@ -158,7 +162,12 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
   const d = (id) => layout.delta[id] ?? [0, 0];
   const haloSize = Math.min(320, Math.round(70 * Math.pow(2, zoom - 10)));
   live.current = Object.fromEntries(pipelines.map((p) => [p.id, { v: sim.pipelines[p.id].velocity ?? 0, q: sim.pipelines[p.id].flow ?? 0 }]));
-  const base = BASEMAPS[basemap] ?? BASEMAPS.dark;
+  const { theme } = useTheme();
+  const light = theme === 'light';
+  const pal = light ? PIPE_LIGHT : PIPE_DARK;
+  const rawBase = BASEMAPS[basemap] ?? BASEMAPS.canvas;
+  const base = light && rawBase.lightUrl ? { ...rawBase, url: rawBase.lightUrl, overlay: rawBase.lightOverlay } : rawBase;
+  const tileKey = `${basemap}-${light && rawBase.lightUrl ? 'light' : 'dark'}`;
   const openLeaks = sim.leaks.filter((l) => l.status !== 'repaired' && (truth || l.status !== 'undetected'));
   const click = (id) => ({ click: (e) => { L.DomEvent.stopPropagation(e); onSelect?.(id); } });
   const dash = useMemo(() => Object.fromEntries(pipelines.map((p) => { const w = pipeWidth(p.diameter) * 0.8; return [p.id, `${Math.max(4, w * 1.3).toFixed(0)} ${Math.max(9, w * 2.6).toFixed(0)}`]; })), []);
@@ -185,8 +194,8 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
   return (
     <div className="geomap" style={{ height }}>
       <MapContainer center={GEO_CENTER} zoom={GEO_ZOOM} zoomControl={interactive} scrollWheelZoom={interactive} dragging={interactive} doubleClickZoom={interactive} attributionControl style={{ height: '100%', width: '100%' }} preferCanvas={false}>
-        <TileLayer key={basemap} url={base.url} attribution={base.attribution} maxZoom={19} maxNativeZoom={base.maxZoom} />
-        {base.overlay && <TileLayer key={`${basemap}-ref`} url={base.overlay} maxZoom={19} maxNativeZoom={base.maxZoom} zIndex={2} className="gm-ref" />}
+        <TileLayer key={tileKey} url={base.url} attribution={base.attribution} maxZoom={19} maxNativeZoom={base.maxZoom} />
+        {base.overlay && <TileLayer key={`${tileKey}-ref`} url={base.overlay} maxZoom={19} maxNativeZoom={base.maxZoom} zIndex={2} className="gm-ref" />}
         <FitOnce />
         <MapEvents onSelect={onSelect} onZoom={setZoom} />
         {interactive && <ViewButtons />}
@@ -210,16 +219,16 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
           const isSel = selected === p.id;
           return (
             <Fragment key={p.id}>
-              <Polyline positions={GEO_PATHS[p.id]} pathOptions={{ color: isSel ? '#fbb315' : '#03070d', weight: w + 4, opacity: 0.9, lineCap: 'round', className: 'gm-casing' }} eventHandlers={click(p.id)}>
+              <Polyline positions={GEO_PATHS[p.id]} pathOptions={{ color: isSel ? '#fbb315' : pal.casing, weight: w + 4, opacity: pal.casingOpacity, lineCap: 'round', className: 'gm-casing' }} eventHandlers={click(p.id)}>
                 <Tooltip sticky className="gm-tip">{`${p.name} · ${fmt(ps.flow)} m³/h · ${(ps.velocity ?? 0).toFixed(2)} m/s`}</Tooltip>
               </Polyline>
-              <Polyline positions={GEO_PATHS[p.id]} interactive={false} pathOptions={{ color: active ? '#0e5a85' : '#1c2a3d', weight: w, opacity: 1, lineCap: 'round' }} />
+              <Polyline positions={GEO_PATHS[p.id]} interactive={false} pathOptions={{ color: active ? pal.core : pal.idle, weight: w, opacity: 1, lineCap: 'round' }} />
               {flow && (
                 <Polyline
                   ref={(l) => { if (l) flowLayers.current[p.id] = l; }}
                   positions={GEO_PATHS[p.id]}
                   interactive={false}
-                  pathOptions={{ color: p.role === 'Distribution' ? '#7fe3f5' : '#22d3ee', weight: Math.max(1.6, w * 0.5), opacity: 1, lineCap: 'round', dashArray: dash[p.id], className: 'gm-flow' }}
+                  pathOptions={{ color: p.role === 'Distribution' ? pal.dist : pal.trans, weight: Math.max(1.6, w * 0.5), opacity: 1, lineCap: 'round', dashArray: dash[p.id], className: 'gm-flow' }}
                 />
               )}
             </Fragment>

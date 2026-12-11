@@ -39,7 +39,7 @@ function PumpCurves({ sim, s }) {
   }, [qMax, Hs, st.speed, s, pipe, maxN, yMax]);
   const series = [
     ...Array.from({ length: maxN }, (_, i) => ({ key: `n${i + 1}`, name: `${i + 1} pump${i ? 's' : ''} curve`, color: SERIES[i] })),
-    { key: 'sys', name: 'System curve', color: '#e4edf8', dashed: true },
+    { key: 'sys', name: 'System curve', color: 'var(--text)', dashed: true },
   ];
   return (
     <div>
@@ -47,13 +47,13 @@ function PumpCurves({ sim, s }) {
       <ResponsiveContainer width="100%" height={280}>
         <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 18, left: 0 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="Q" type="number" domain={[0, 'dataMax']} tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0))} tickLine={false} label={{ value: 'Flow (m³/h)', position: 'insideBottom', offset: -10, fill: '#7590b2', fontSize: 11 }} />
-          <YAxis width={50} tickLine={false} axisLine={false} domain={[0, yMax]} allowDataOverflow label={{ value: 'Head (m)', angle: -90, position: 'insideLeft', fill: '#7590b2', fontSize: 11 }} />
+          <XAxis dataKey="Q" type="number" domain={[0, 'dataMax']} tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0))} tickLine={false} label={{ value: 'Flow (m³/h)', position: 'insideBottom', offset: -10, fill: 'var(--muted)', fontSize: 11 }} />
+          <YAxis width={50} tickLine={false} axisLine={false} domain={[0, yMax]} allowDataOverflow label={{ value: 'Head (m)', angle: -90, position: 'insideLeft', fill: 'var(--muted)', fontSize: 11 }} />
           <Tooltip content={<ChartTooltip unit="m" digits={1} labelFmt={(q) => `Q = ${f0(q)} m³/h`} />} />
           {series.map((x) => (
             <Line key={x.key} dataKey={x.key} name={x.name} stroke={x.color} strokeWidth={2} strokeDasharray={x.dashed ? '6 4' : undefined} dot={false} isAnimationActive={false} connectNulls={false} />
           ))}
-          {st.flow > 0 && <ReferenceDot x={st.flow} y={st.head} r={7} fill="var(--water)" stroke="var(--panel)" strokeWidth={2} label={{ value: 'Operating point', position: 'top', fill: '#e4edf8', fontSize: 11 }} />}
+          {st.flow > 0 && <ReferenceDot x={st.flow} y={st.head} r={7} fill="var(--water)" stroke="var(--panel)" strokeWidth={2} label={{ value: 'Operating point', position: 'top', fill: 'var(--text)', fontSize: 11 }} />}
         </ComposedChart>
       </ResponsiveContainer>
       <div className="tiny muted">
@@ -79,7 +79,7 @@ function EfficiencyCurve({ sim, s }) {
     <ResponsiveContainer width="100%" height={200}>
       <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 18, left: 0 }}>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="q" type="number" domain={[0, 'dataMax']} tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0))} tickLine={false} label={{ value: 'Flow per pump (m³/h)', position: 'insideBottom', offset: -10, fill: '#7590b2', fontSize: 11 }} />
+        <XAxis dataKey="q" type="number" domain={[0, 'dataMax']} tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0))} tickLine={false} label={{ value: 'Flow per pump (m³/h)', position: 'insideBottom', offset: -10, fill: 'var(--muted)', fontSize: 11 }} />
         <YAxis width={50} domain={[30, 90]} tickLine={false} axisLine={false} />
         <Tooltip content={<ChartTooltip unit="%" digits={1} labelFmt={(q) => `Q = ${f0(q)} m³/h per pump`} />} />
         <Line dataKey="eta" name="Pump efficiency" stroke="var(--s3)" strokeWidth={2} dot={false} isAnimationActive={false} />
@@ -165,7 +165,7 @@ export default function Stations() {
                 <strong className="cell-icon"><AssetIcon name="pump" size={18} spin={p.running} />{p.label}</strong>
                 {p.fault ? <Status kind="crit">Fault</Status> : p.running ? <Status kind="good">Running</Status> : <Status kind="neutral">Standby</Status>}
               </div>
-              {p.fault && <div className="tiny" style={{ color: '#ff9a9a' }}>{p.faultReason}</div>}
+              {p.fault && <div className="tiny" style={{ color: 'var(--crit-text)' }}>{p.faultReason}</div>}
               <div className="tiny muted">Run hours <span className="mono" style={{ color: 'var(--text)' }}>{f0(p.hours)}</span></div>
               <div className="tiny muted">Starts <span className="mono" style={{ color: 'var(--text)' }}>{f0(p.starts)}</span></div>
               <div className="tiny muted">Vibration <span className="mono" style={{ color: p.vibration > 4.5 ? 'var(--warn)' : 'var(--text)' }}>{f2(p.vibration)} mm/s</span></div>

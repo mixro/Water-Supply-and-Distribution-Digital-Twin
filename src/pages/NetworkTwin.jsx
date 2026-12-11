@@ -61,7 +61,7 @@ export default function NetworkTwin() {
   const [selected, setSelected] = useState(null);
   const [layers, setLayers] = useState({ flow: true, labels: true, pressure: true, truth: false });
   const [view, setView] = useState('map');
-  const [basemap, setBasemap] = useState('dark');
+  const [basemap, setBasemap] = useState('canvas');
 
   return (
     <>
@@ -106,8 +106,8 @@ export default function NetworkTwin() {
             )}
           </div>
           <div className="legend" style={{ padding: '0 16px 14px' }}>
-            <span><span className="swatch line" style={{ background: '#22d3ee' }} />Transmission main</span>
-            <span><span className="swatch line" style={{ background: '#5ccfe6' }} />Distribution feeder</span>
+            <span><span className="swatch line" style={{ background: 'var(--water)' }} />Transmission main</span>
+            <span><span className="swatch line" style={{ background: 'var(--water-2)' }} />Distribution feeder</span>
             <span><span className="swatch" style={{ background: 'var(--good)' }} />Pressure normal</span>
             <span><span className="swatch" style={{ background: 'var(--warn)' }} />Low pressure</span>
             <span><span className="swatch" style={{ background: 'var(--crit)' }} />Leak alarm / no supply</span>

@@ -147,7 +147,7 @@ export default function Forecast() {
           <ResponsiveContainer width="100%" height={300}>
             <ComposedChart data={plan} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} />
-              <XAxis dataKey="year" tickLine={false} axisLine={{ stroke: 'rgba(117,144,178,0.25)' }} />
+              <XAxis dataKey="year" tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} />
               <YAxis width={54} tickLine={false} axisLine={false} tickFormatter={axisTick} domain={[0, 'auto']} />
               <Tooltip content={<ChartTooltip unit="m³/d" labelFmt={(v) => v} />} />
               <Area type="stepAfter" dataKey="capacity" name="Installed capacity" stroke="var(--s3)" strokeWidth={2} fill="var(--s3)" fillOpacity={0.1} isAnimationActive={false} />
@@ -176,7 +176,7 @@ export default function Forecast() {
                 </label>
               ))}
             </div>
-            <div className="disclaimer" style={{ color: deficitYear ? '#fcd06a' : '#6ee17d' }}>
+            <div className="disclaimer" style={{ color: deficitYear ? 'var(--warn-text)' : 'var(--good-text)' }}>
               {deficitYear
                 ? `Average-day demand exceeds installed capacity from ${deficitYear}. Add schemes or cut losses to close the gap.`
                 : 'Installed capacity covers average-day demand across the planning horizon.'}

@@ -76,3 +76,32 @@
 .gm-views button:hover { color: #fff; background: #18304d; }
 .geomap .gm-ref { pointer-events: none; }
 .geomap .leaflet-tooltip-pane { z-index: 650; }
+
+/* ---------- light theme ---------- */
+:root[data-theme="light"] .geomap,
+:root[data-theme="light"] .geomap .leaflet-container { background: var(--map-bg); }
+:root[data-theme="light"] .geomap .leaflet-control-attribution { background: rgba(255, 255, 255, 0.8); color: var(--muted); }
+:root[data-theme="light"] .geomap .leaflet-control-attribution a { color: var(--info-text); }
+:root[data-theme="light"] .geomap .leaflet-bar a { background: #fff; color: var(--text); border-color: var(--border); }
+:root[data-theme="light"] .geomap .leaflet-bar a:hover { background: var(--panel-2); }
+:root[data-theme="light"] .gm-flow { filter: drop-shadow(0 0 2px rgba(8, 145, 178, 0.45)); }
+:root[data-theme="light"] .gm-drop { fill: #ffffff; filter: drop-shadow(0 0 3px rgba(2, 132, 199, 0.9)); }
+:root[data-theme="light"] .gm-marker .gm-core {
+  background: var(--map-marker-core); border-color: #5b9bd5; color: #0e7490;
+  box-shadow: 0 3px 10px rgba(15, 31, 51, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+:root[data-theme="light"] .gm-marker.selected .gm-core { border-color: #e6a100; box-shadow: 0 0 0 3px rgba(230, 161, 0, 0.3), 0 3px 10px rgba(15, 31, 51, 0.22); }
+:root[data-theme="light"] .gm-marker:hover .gm-core { border-color: #e6a100; }
+:root[data-theme="light"] .gm-marker.off .gm-core { color: #8aa0bb; border-color: #c2d1e3; }
+:root[data-theme="light"] .gm-marker.fault .gm-core { color: var(--crit-text); border-color: var(--crit); }
+:root[data-theme="light"] .gm-zone .gm-core { background: radial-gradient(circle at 30% 25%, #ffffff, #dde8f3 70%); }
+:root[data-theme="light"] .gm-marker .gm-halo { border-color: rgba(8, 145, 178, 0.5); }
+:root[data-theme="light"] .gm-level { background: #eef3f8; border-color: #5b9bd5; }
+:root[data-theme="light"] .gm-leak .gm-core { background: #fde8e8; color: #b42324; }
+:root[data-theme="light"] .gm-leak.repairing .gm-core { background: #fff4d6; color: #8a5a00; }
+:root[data-theme="light"] .leaflet-tooltip.gm-label { background: var(--map-label-bg); border-color: var(--border); color: var(--map-label-text); box-shadow: 0 1px 4px rgba(15, 31, 51, 0.12); }
+:root[data-theme="light"] .leaflet-tooltip.gm-label span { color: var(--info-text); }
+:root[data-theme="light"] .leaflet-tooltip.gm-tip { background: var(--tip-bg); border-color: var(--border-strong); color: var(--text); box-shadow: 0 8px 24px rgba(15, 31, 51, 0.18); }
+:root[data-theme="light"] .gm-views { background: rgba(255, 255, 255, 0.92); border-color: var(--border-strong); }
+:root[data-theme="light"] .gm-views button { color: var(--text-2); border-right-color: var(--border); }
+:root[data-theme="light"] .gm-views button:hover { color: var(--text); background: var(--panel-2); }

@@ -105,7 +105,7 @@ export function Kpi({ icon, label, value, unit, foot, hero, children, spark, ton
       {foot && <div className="foot">{foot}</div>}
       {spark && spark.length > 2 && (
         <div className="kpi-spark">
-          <Sparkline values={spark} width={92} height={30} color={hero ? '#9887ef' : '#38bdf8'} />
+          <Sparkline values={spark} width={92} height={30} color={hero ? 'var(--energy)' : 'var(--info)'} />
         </div>
       )}
       {children}

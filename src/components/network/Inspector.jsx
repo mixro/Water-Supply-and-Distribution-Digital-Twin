@@ -8,7 +8,7 @@ import { fmtDateTime } from '../../sim/time.js';
 
 function Row({ k, v, unit }) {
   return (
-    <div className="row small" style={{ justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid rgba(29,51,82,0.5)' }}>
+    <div className="row small" style={{ justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid var(--row-border)' }}>
       <span className="muted">{k}</span>
       <span className="mono">
         {v}

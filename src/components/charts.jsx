@@ -74,14 +74,14 @@ export function TimeChart({
             ))}
           </defs>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey={xKey} type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={tickFmt} tickLine={false} axisLine={{ stroke: 'rgba(117,144,178,0.25)' }} minTickGap={40} />
+          <XAxis dataKey={xKey} type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={tickFmt} tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} minTickGap={40} />
           <YAxis width={54} tickLine={false} axisLine={false} domain={yDomain ?? [0, 'auto']} tickFormatter={axisTick} />
-          <Tooltip content={<ChartTooltip unit={unit} digits={digits} />} cursor={{ stroke: 'rgba(169,189,214,0.35)', strokeWidth: 1 }} />
+          <Tooltip content={<ChartTooltip unit={unit} digits={digits} />} cursor={{ stroke: 'var(--faint)', strokeWidth: 1 }} />
           {refAreas.map((r, i) => (
             <ReferenceArea key={i} {...r} />
           ))}
           {refLines.map((r, i) => (
-            <ReferenceLine key={i} strokeDasharray="4 4" stroke={r.color ?? 'rgba(169,189,214,0.5)'} {...r} label={r.label ? { value: r.label, fill: '#a9bdd6', fontSize: 11, position: r.labelPos ?? 'insideTopRight' } : undefined} />
+            <ReferenceLine key={i} strokeDasharray="4 4" stroke={r.color ?? 'rgba(169,189,214,0.5)'} {...r} label={r.label ? { value: r.label, fill: 'var(--text-2)', fontSize: 11, position: r.labelPos ?? 'insideTopRight' } : undefined} />
           ))}
           {series.map((s) => {
             if (s.type === 'band')

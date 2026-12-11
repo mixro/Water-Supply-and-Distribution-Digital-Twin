@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
-import { Menu, Pause, Play, Bell, SkipForward } from 'lucide-react';
+import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon } from 'lucide-react';
+import { useTheme } from '../theme/ThemeContext.jsx';
 import Logo from './Logo.jsx';
 import LiveTicker from './LiveTicker.jsx';
 import { NAV, TITLES } from './nav.js';
@@ -10,6 +11,7 @@ import { fmtTime, fmtDate } from '../sim/time.js';
 export default function Layout() {
   const { sim, running, setRunning, speedId, setSpeedId, actions } = useSim();
   const [open, setOpen] = useState(false);
+  const { theme, toggle } = useTheme();
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
 
@@ -79,6 +81,14 @@ export default function Layout() {
           </button>
           <button className="btn icon hide-sm" onClick={actions.stepHour} title="Advance 1 hour" aria-label="Advance one hour">
             <SkipForward />
+          </button>
+          <button
+            className="btn icon ghost theme-toggle"
+            onClick={toggle}
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={theme === 'light' ? 'Dark theme' : 'Light theme'}
+          >
+            <span className="tt-icon" key={theme}>{theme === 'light' ? <Moon /> : <Sun />}</span>
           </button>
           <Link to="/alarms" className={`btn icon ghost ${counts.alarms > 0 ? 'bell-ring' : ''}`} style={{ position: 'relative' }} aria-label="Alarms">
             <Bell />

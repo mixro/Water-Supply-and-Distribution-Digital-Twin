@@ -62,12 +62,12 @@ function RiskMatrix({ rows, selected, onSelect }) {
         return (
           <g key={p.id} onClick={() => onSelect(p.id)} style={{ cursor: 'pointer' }}>
             <title>{`${p.name}: likelihood ${r.lof.toFixed(1)}, consequence ${r.cof.toFixed(1)}`}</title>
-            <circle cx={x} cy={y} r={selected === p.id ? 8 : 6} fill={selected === p.id ? '#22d3ee' : '#e4edf8'} stroke="#0a1626" strokeWidth="2" />
+            <circle cx={x} cy={y} r={selected === p.id ? 8 : 6} fill={selected === p.id ? 'var(--water)' : 'var(--text)'} stroke="var(--panel)" strokeWidth="2" />
           </g>
         );
       })}
-      <text x={40 + (cell * 5) / 2} y={cell * 5 + 30} textAnchor="middle" fill="#7590b2" fontSize="11">Consequence of failure →</text>
-      <text x="12" y={(cell * 5) / 2} textAnchor="middle" fill="#7590b2" fontSize="11" transform={`rotate(-90 12 ${(cell * 5) / 2})`}>Likelihood →</text>
+      <text x={40 + (cell * 5) / 2} y={cell * 5 + 30} textAnchor="middle" fill="var(--muted)" fontSize="11">Consequence of failure →</text>
+      <text x="12" y={(cell * 5) / 2} textAnchor="middle" fill="var(--muted)" fontSize="11" transform={`rotate(-90 12 ${(cell * 5) / 2})`}>Likelihood →</text>
     </svg>
   );
 }

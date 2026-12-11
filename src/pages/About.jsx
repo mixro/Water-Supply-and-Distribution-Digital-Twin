@@ -15,7 +15,7 @@ export default function About() {
         time-stepped hydraulic and operational simulation with the dashboards an operations centre would use.
       </PageIntro>
 
-      <div className="disclaimer" style={{ borderColor: 'rgba(251,179,21,0.45)', color: '#fcd06a' }}>
+      <div className="disclaimer" style={{ borderColor: 'rgba(251,179,21,0.45)', color: 'var(--warn-text)' }}>
         All data on this site is simulated. The network layout is inspired by the geography of a coastal East African city
         supplied from an inland river, but capacities, assets, tariffs and readings are illustrative. This is not an
         official system of, or endorsed by, any water utility.

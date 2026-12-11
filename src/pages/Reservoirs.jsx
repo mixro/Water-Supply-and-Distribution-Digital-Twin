@@ -20,7 +20,7 @@ function Tank({ pct, inflow, outflow }) {
         </linearGradient>
         <clipPath id={`tc${uid}`}><rect x="20" y="20" width="100" height="120" rx="8" /></clipPath>
       </defs>
-      <rect x="20" y="20" width="100" height="120" rx="8" fill="#0a1a2c" />
+      <rect x="20" y="20" width="100" height="120" rx="8" style={{ fill: 'var(--tank-empty)' }} />
       <g clipPath={`url(#tc${uid})`}>
         <g transform={`translate(0 ${y.toFixed(1)})`}>
           <g className="tank-wave">
@@ -28,15 +28,15 @@ function Tank({ pct, inflow, outflow }) {
           </g>
         </g>
       </g>
-      <rect x="20" y="20" width="100" height="120" rx="8" fill="none" stroke="#6aa6d8" strokeWidth="2" />
+      <rect x="20" y="20" width="100" height="120" rx="8" fill="none" stroke="var(--water-2)" strokeWidth="2" />
       {[0.25, 0.5, 0.75].map((m) => (
-        <line key={m} x1="112" x2="120" y1={20 + 120 * (1 - m)} y2={20 + 120 * (1 - m)} stroke="#6aa6d8" />
+        <line key={m} x1="112" x2="120" y1={20 + 120 * (1 - m)} y2={20 + 120 * (1 - m)} stroke="var(--water-2)" />
       ))}
-      <text x="70" y="86" textAnchor="middle" fill="#fff" fontFamily="var(--mono)" fontSize="20" fontWeight="600" style={{ paintOrder: 'stroke', stroke: '#0a1626', strokeWidth: 4 }}>
+      <text x="70" y="86" textAnchor="middle" style={{ fill: '#fff', paintOrder: 'stroke', stroke: '#0a3354', strokeWidth: 4 }} fontFamily="var(--mono)" fontSize="20" fontWeight="600">
         {(pct * 100).toFixed(0)}%
       </text>
-      <path d="M0,30 H20" stroke={inflow > 0 ? '#22d3ee' : '#2a4670'} strokeWidth="4" className={inflow > 0 ? 'pipe-anim' : ''} />
-      <path d="M120,130 H140" stroke={outflow > 0 ? '#5ccfe6' : '#2a4670'} strokeWidth="4" className={outflow > 0 ? 'pipe-anim' : ''} />
+      <path d="M0,30 H20" style={{ stroke: inflow > 0 ? 'var(--water)' : 'var(--border-strong)' }} strokeWidth="4" className={inflow > 0 ? 'pipe-anim' : ''} />
+      <path d="M120,130 H140" style={{ stroke: outflow > 0 ? 'var(--water-2)' : 'var(--border-strong)' }} strokeWidth="4" className={outflow > 0 ? 'pipe-anim' : ''} />
     </svg>
   );
 }

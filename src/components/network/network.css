@@ -43,3 +43,25 @@
 .netmap .leak.repairing .leak-drop { fill: #fbb315; }
 .netmap .leak.ghost .leak-drop { fill: #f18a59; }
 @keyframes ripple { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+
+/* ---------- light theme ---------- */
+:root[data-theme="light"] .netmap .map-label { fill: #6d9cc4; }
+:root[data-theme="light"] .netmap .map-label.river { fill: #4f87b5; }
+:root[data-theme="light"] .netmap .pipe-shell { stroke: #b9c8d8; }
+:root[data-theme="light"] .netmap .pipe-flow { filter: drop-shadow(0 0 2px rgba(8, 145, 178, 0.4)); }
+:root[data-theme="light"] .netmap .drop { fill: #ffffff; filter: drop-shadow(0 0 3px rgba(2, 132, 199, 0.9)); }
+:root[data-theme="light"] .netmap .pipe:hover .pipe-shell, :root[data-theme="light"] .netmap .pipe.selected .pipe-shell { stroke: #e6a100; }
+:root[data-theme="light"] .netmap .node-bg { fill: #ffffff; stroke: #9fb6d2; }
+:root[data-theme="light"] .netmap .asset:hover .node-bg, :root[data-theme="light"] .netmap .asset.selected .node-bg { stroke: #e6a100; }
+:root[data-theme="light"] .netmap .node-name { fill: var(--text); stroke: var(--map-bg); }
+:root[data-theme="light"] .netmap .node-val { fill: var(--info-text); stroke: var(--map-bg); }
+:root[data-theme="light"] .netmap .plant-basin { fill: #eaf2f9; stroke: #7fa6cc; }
+:root[data-theme="light"] .netmap .plant-water { fill: #38b3e0; }
+:root[data-theme="light"] .netmap .plant-roof { stroke: #6d8fb3; }
+:root[data-theme="light"] .netmap .tank-water { fill: #38b3e0; }
+:root[data-theme="light"] .netmap .tank-shell { stroke: #4f87b5; }
+:root[data-theme="light"] .netmap .impeller path { fill: #0891b2; }
+:root[data-theme="light"] .netmap .station.off .impeller path { fill: #8aa0bb; }
+:root[data-theme="light"] .netmap .hub { fill: #0f1f33; }
+:root[data-theme="light"] .netmap .fault-dot { stroke: #ffffff; }
+:root[data-theme="light"] .netmap .houses path { fill: #dbe7f3; stroke: #5f86b0; }

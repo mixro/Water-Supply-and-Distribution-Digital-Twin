@@ -52,10 +52,12 @@ export const GEO_PATHS = {
 // Keyless tile services. Each basemap may add a transparent reference layer with place names.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
 export const BASEMAPS = {
-  dark: {
-    label: 'Dark',
+  canvas: {
+    label: 'Canvas',
     url: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
     overlay: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+    lightUrl: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    lightOverlay: `${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
     maxZoom: 16,
     attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
   },

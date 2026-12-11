@@ -28,6 +28,8 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 
 ## Look and feel
 
+- Light and dark themes with a sun/moon toggle in the top bar. The choice is remembered in the browser, the first
+  visit follows the system setting, and charts, the schematic, map markers and the canvas basemap all switch with it
 - Custom line-icon set for treatment works, pumps, reservoirs, districts, pipes, boreholes, leaks and sensors, used in
   the navigation, map markers, tables and card headers
 - Real-time motion: scrolling SCADA ticker, count-up readouts that flash on change, sparklines in KPI tiles,
