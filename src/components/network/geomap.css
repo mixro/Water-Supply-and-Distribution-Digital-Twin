@@ -1,0 +1,76 @@
+.geomap { position: relative; border-radius: 10px; overflow: hidden; background: #0a1626; }
+.geomap .leaflet-container { background: #0a1626; font-family: var(--font); }
+.geomap .leaflet-control-attribution { background: rgba(7, 16, 29, 0.75); color: #7590b2; font-size: 10px; }
+.geomap .leaflet-control-attribution a { color: #8fd3fb; }
+.geomap .leaflet-bar a { background: #13253d; color: #e4edf8; border-color: #1d3352; }
+.geomap .leaflet-bar a:hover { background: #18304d; }
+.geomap .leaflet-tile-pane { filter: saturate(0.9); }
+
+.gm-wrap { background: none; border: 0; }
+.gm-flow { filter: drop-shadow(0 0 3px rgba(34, 211, 238, 0.8)); transition: opacity 0.6s; pointer-events: none; }
+.gm-casing { cursor: pointer; }
+.gm-drop { fill: #e0fbff; filter: drop-shadow(0 0 4px rgba(34, 211, 238, 1)); pointer-events: none; }
+
+.gm-marker { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.gm-marker .gm-core {
+  position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #1b3a5e, #0d1d32 70%); border: 1.5px solid #3a6ea5; color: #7fe3f5;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); transition: transform 0.2s, border-color 0.3s;
+}
+.gm-marker .gm-core .ai { width: 58%; height: 58%; }
+.gm-marker:hover .gm-core { transform: scale(1.12); border-color: #fbb315; }
+.gm-marker.selected .gm-core { border-color: #fbb315; box-shadow: 0 0 0 3px rgba(251, 179, 21, 0.35), 0 4px 14px rgba(0, 0, 0, 0.55); }
+.gm-marker.off .gm-core { color: #6d84a3; border-color: #2a4670; }
+.gm-marker.fault .gm-core { border-color: var(--crit); color: #ff9a9a; }
+.gm-marker.warn .gm-core { border-color: var(--warn); }
+.gm-plant .gm-core, .gm-borehole .gm-core { border-radius: 10px; }
+.gm-zone .gm-core { background: radial-gradient(circle at 30% 25%, #233f63, #101f35 70%); }
+.gm-zone.p-good .gm-core { border-color: rgba(10, 172, 35, 0.8); }
+.gm-zone.p-warn .gm-core { border-color: var(--warn); }
+.gm-zone.p-crit .gm-core { border-color: var(--crit); }
+.gm-zone.p-serious .gm-core { border-color: var(--serious); }
+
+.gm-marker .gm-halo { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(34, 211, 238, 0.55); opacity: 0; z-index: 1; }
+.gm-marker.on .gm-halo, .gm-marker.spinning .gm-halo { animation: gm-ping 2.4s ease-out infinite; }
+.gm-plant .gm-halo, .gm-borehole .gm-halo { border-radius: 14px; }
+@keyframes gm-ping { 0% { transform: scale(0.85); opacity: 0.8; } 100% { transform: scale(1.5); opacity: 0; } }
+
+.gm-marker.spinning .ai-spin { animation: ai-rotate 1.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ai-rotate { to { transform: rotate(360deg); } }
+
+.gm-level { position: absolute; z-index: 3; right: -7px; top: 4px; bottom: 4px; width: 6px; border-radius: 4px; background: #0a1626; border: 1px solid #3a6ea5; overflow: hidden; display: flex; align-items: flex-end; }
+.gm-level span { display: block; width: 100%; background: linear-gradient(180deg, #67e8f9, #0284c7); transition: height 0.6s; }
+
+.gm-zone-halo { width: 100%; height: 100%; border-radius: 50%; opacity: 0.16; animation: gm-breathe 4s ease-in-out infinite; }
+.gm-zone-halo.good { background: radial-gradient(circle, #0aac23 0%, transparent 70%); }
+.gm-zone-halo.warn { background: radial-gradient(circle, #fbb315 0%, transparent 70%); opacity: 0.25; }
+.gm-zone-halo.crit { background: radial-gradient(circle, #dc3c3d 0%, transparent 70%); opacity: 0.3; }
+.gm-zone-halo.serious { background: radial-gradient(circle, #f18a59 0%, transparent 70%); }
+@keyframes gm-breathe { 0%, 100% { transform: scale(0.9); } 50% { transform: scale(1.08); } }
+
+.gm-leak { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.gm-leak .gm-core { position: relative; z-index: 2; width: 26px; height: 26px; border-radius: 50%; background: #3b0d10; border: 2px solid #dc3c3d; color: #ffb4b4; display: flex; align-items: center; justify-content: center; }
+.gm-leak .gm-core .ai { width: 16px; height: 16px; }
+.gm-leak .r1, .gm-leak .r2 { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #dc3c3d; animation: gm-ripple 1.8s ease-out infinite; }
+.gm-leak .r2 { animation-delay: 0.9s; }
+.gm-leak.repairing .gm-core, .gm-leak.repairing .r1, .gm-leak.repairing .r2 { border-color: #fbb315; }
+.gm-leak.repairing .gm-core { background: #3a2a05; color: #fcd06a; }
+.gm-leak.undetected .gm-core, .gm-leak.undetected .r1, .gm-leak.undetected .r2 { border-color: #f18a59; border-style: dashed; }
+@keyframes gm-ripple { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+
+.leaflet-tooltip.gm-label {
+  background: rgba(7, 16, 29, 0.82); border: 1px solid #1d3352; color: #e4edf8; border-radius: 6px; padding: 3px 7px; box-shadow: none;
+  font-size: 11px; line-height: 1.3; display: flex; flex-direction: column; align-items: center; backdrop-filter: blur(4px);
+}
+.leaflet-tooltip.gm-label strong { font-weight: 600; }
+.leaflet-tooltip.gm-label span { font-family: var(--mono); color: #8fd3fb; font-size: 10.5px; }
+.leaflet-tooltip.gm-label::before, .leaflet-tooltip.gm-tip::before { display: none; }
+.leaflet-tooltip.gm-tip { background: rgba(10, 22, 38, 0.96); border: 1px solid #2a4670; color: #e4edf8; border-radius: 6px; font-size: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+
+.asset-icon { display: inline-flex; flex: none; }
+.asset-icon .ai { width: 100%; height: 100%; }
+.asset-icon.spinning .ai-spin { animation: ai-rotate 1.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+.gm-views { position: absolute; z-index: 1000; top: 10px; right: 10px; display: flex; gap: 0; border: 1px solid #2a4670; border-radius: 8px; overflow: hidden; background: rgba(13, 29, 50, 0.9); backdrop-filter: blur(6px); }
+.gm-views button { background: none; border: 0; border-right: 1px solid #1d3352; color: #a9bdd6; font: 500 12px var(--font); padding: 7px 10px; cursor: pointer; }
+.gm-views button:last-child { border-right: 0; }
+.gm-views button:hover { color: #fff; background: #18304d; }

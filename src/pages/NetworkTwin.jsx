@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useSim } from '../sim/SimulationContext.jsx';
 import NetworkMap from '../components/network/NetworkMap.jsx';
+import GeoMap from '../components/network/GeoMap.jsx';
+import { BASEMAPS } from '../sim/geo.js';
 import Inspector from '../components/network/Inspector.jsx';
 import EnergyByZone from '../components/EnergyByZone.jsx';
 import { Card, PageIntro } from '../components/ui.jsx';
@@ -56,6 +58,8 @@ export default function NetworkTwin() {
   const { sim } = useSim();
   const [selected, setSelected] = useState(null);
   const [layers, setLayers] = useState({ flow: true, labels: true, pressure: true, truth: false });
+  const [view, setView] = useState('map');
+  const [basemap, setBasemap] = useState('dark');
 
   return (
     <>
@@ -78,8 +82,25 @@ export default function NetworkTwin() {
 
       <div className="grid g-main-side">
         <Card flush>
+          <div className="row wrap" style={{ padding: '10px 10px 0', justifyContent: 'space-between' }}>
+            <div className="seg" role="group" aria-label="View">
+              <button className={view === 'map' ? 'on' : ''} onClick={() => setView('map')}>Geographic map</button>
+              <button className={view === 'schematic' ? 'on' : ''} onClick={() => setView('schematic')}>Schematic</button>
+            </div>
+            {view === 'map' && (
+              <div className="seg" role="group" aria-label="Basemap">
+                {Object.entries(BASEMAPS).map(([k, b]) => (
+                  <button key={k} className={basemap === k ? 'on' : ''} onClick={() => setBasemap(k)}>{b.label}</button>
+                ))}
+              </div>
+            )}
+          </div>
           <div style={{ padding: 10 }}>
-            <NetworkMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} />
+            {view === 'map' ? (
+              <GeoMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} basemap={basemap} height={600} />
+            ) : (
+              <NetworkMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} />
+            )}
           </div>
           <div className="legend" style={{ padding: '0 16px 14px' }}>
             <span><span className="swatch line" style={{ background: '#22d3ee' }} />Transmission main</span>
@@ -87,7 +108,7 @@ export default function NetworkTwin() {
             <span><span className="swatch" style={{ background: 'var(--good)' }} />Pressure normal</span>
             <span><span className="swatch" style={{ background: 'var(--warn)' }} />Low pressure</span>
             <span><span className="swatch" style={{ background: 'var(--crit)' }} />Leak alarm / no supply</span>
-            <span className="muted">Line width ∝ pipe diameter</span>
+            <span className="muted">Line width ∝ pipe diameter{view === 'map' ? ' · positions approximate' : ''}</span>
           </div>
         </Card>
         <Card title={selected ? 'Asset inspector' : 'Water journey & energy'} right={selected && <button className="btn sm" onClick={() => setSelected(null)}>Close</button>}>

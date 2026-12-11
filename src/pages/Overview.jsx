@@ -5,7 +5,7 @@ import { reservoirs, zones, plants, byId } from '../sim/network.js';
 import { Card, Kpi, Status, Meter, PageIntro } from '../components/ui.jsx';
 import { TimeChart } from '../components/charts.jsx';
 import EventFeed from '../components/EventFeed.jsx';
-import NetworkMap from '../components/network/NetworkMap.jsx';
+import GeoMap from '../components/network/GeoMap.jsx';
 import { f0, f1, f2, compact, tzs } from '../utils/format.js';
 
 export function levelKind(pct) {
@@ -48,9 +48,9 @@ export default function Overview() {
       </div>
 
       <div className="grid g-main-side">
-        <Card title="Live network" sub="Water moving from source to tap · click to open the full twin" right={<Link to="/network" className="small">Open network twin</Link>} flush>
-          <div style={{ padding: 10, cursor: 'pointer' }}>
-            <NetworkMap sim={sim} onSelect={() => navigate('/network')} layers={{ flow: true, labels: false, pressure: true }} />
+        <Card title="Live network" sub="Water moving from source to tap across the city · click an asset to open the full twin" right={<Link to="/network" className="small">Open network twin</Link>} flush>
+          <div style={{ padding: 10 }}>
+            <GeoMap sim={sim} onSelect={(id) => id && navigate('/network')} layers={{ flow: true, labels: false, pressure: true }} height={470} />
           </div>
         </Card>
         <Card title="Reservoirs & tanks" right={<Link to="/reservoirs" className="small">Details</Link>}>
