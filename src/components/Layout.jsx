@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
+import { Menu, Pause, Play, Bell, SkipForward } from 'lucide-react';
+import Logo from './Logo.jsx';
+import { NAV, TITLES } from './nav.js';
+import { useSim, SPEEDS } from '../sim/SimulationContext.jsx';
+import { fmtTime, fmtDate } from '../sim/time.js';
+
+export default function Layout() {
+  const { sim, running, setRunning, speedId, setSpeedId, actions } = useSim();
+  const [open, setOpen] = useState(false);
+  const loc = useLocation();
+  useEffect(() => setOpen(false), [loc.pathname]);
+
+  const base = '/' + (loc.pathname.split('/')[1] ?? '');
+  const title = TITLES[base] ?? 'AquaTwin';
+  useEffect(() => {
+    document.title = `${title} · AquaTwin`;
+  }, [title]);
+
+  const counts = {
+    leaks: sim.leaks.filter((l) => l.status === 'detected').length,
+    alarms: sim.alarms.filter((a) => !a.cleared && !a.acknowledged).length,
+  };
+
+  return (
+    <div className="app">
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Logo />
+          <div>
+            <div className="brand-name">AquaTwin</div>
+            <div className="brand-sub">Water Digital Twin</div>
+          </div>
+        </Link>
+        <nav className="nav">
+          {NAV.map((n, i) =>
+            n.section ? (
+              <div key={i} className="nav-section">{n.section}</div>
+            ) : (
+              <NavLink key={n.to} to={n.to} end={n.end}>
+                <n.icon />
+                {n.label}
+                {n.badge && counts[n.badge] > 0 && <span className="count-badge" style={{ marginLeft: 'auto' }}>{counts[n.badge]}</span>}
+              </NavLink>
+            ),
+          )}
+        </nav>
+        <div className="sidebar-foot">
+          Simulated data for demonstration. Not an official system of any water utility.
+        </div>
+      </aside>
+      {open && <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 10, background: 'rgba(0,0,0,0.4)' }} />}
+
+      <div className="main">
+        <header className="topbar">
+          <button className="btn icon ghost menu-btn" onClick={() => setOpen(true)} aria-label="Open menu">
+            <Menu />
+          </button>
+          <div className="page-title">{title}</div>
+          <span className="sim-pill hide-sm">Simulated data</span>
+          <div className="spacer" />
+          <div className="seg hide-sm" role="group" aria-label="Simulation speed">
+            {SPEEDS.map((s) => (
+              <button key={s.id} className={speedId === s.id ? 'on' : ''} onClick={() => setSpeedId(s.id)}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <button className="btn icon" onClick={() => setRunning(!running)} aria-label={running ? 'Pause simulation' : 'Resume simulation'} title={running ? 'Pause' : 'Resume'}>
+            {running ? <Pause /> : <Play />}
+          </button>
+          <button className="btn icon hide-sm" onClick={actions.stepHour} title="Advance 1 hour" aria-label="Advance one hour">
+            <SkipForward />
+          </button>
+          <Link to="/alarms" className="btn icon ghost" style={{ position: 'relative' }} aria-label="Alarms">
+            <Bell />
+            {counts.alarms > 0 && (
+              <span className="count-badge" style={{ position: 'absolute', top: -4, right: -6 }}>{counts.alarms}</span>
+            )}
+          </Link>
+          <div className="row" style={{ gap: 10 }}>
+            <span className={`live-dot ${running ? '' : 'paused'}`} />
+            <div className="clock">
+              <span className="t">{fmtTime(sim.time)}</span>
+              <span className="d hide-sm">{fmtDate(sim.time)} · EAT</span>
+            </div>
+          </div>
+        </header>
+        <main className="content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
