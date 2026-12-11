@@ -10,6 +10,14 @@ function fmtVal(v, digits) {
   return v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+export function axisTick(v) {
+  const a = Math.abs(v);
+  if (a >= 10000) return `${(v / 1000).toFixed(a >= 100000 ? 0 : 1)}k`;
+  if (a >= 10 || v === 0) return v.toFixed(0);
+  if (a >= 1) return v.toFixed(1);
+  return v.toFixed(2);
+}
+
 export function ChartTooltip({ active, payload, label, unit, digits = 0, labelFmt = fmtDateTime }) {
   if (!active || !payload?.length) return null;
   const rows = payload.filter((p) => p.value != null && !p.payload?.__hide);
@@ -67,7 +75,7 @@ export function TimeChart({
           </defs>
           <CartesianGrid vertical={false} />
           <XAxis dataKey={xKey} type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={tickFmt} tickLine={false} axisLine={{ stroke: 'rgba(117,144,178,0.25)' }} minTickGap={40} />
-          <YAxis width={54} tickLine={false} axisLine={false} domain={yDomain ?? ['auto', 'auto']} tickFormatter={(v) => (Math.abs(v) >= 10000 ? `${(v / 1000).toFixed(0)}k` : Math.abs(v) < 10 && v !== 0 ? v.toFixed(1) : v.toFixed(0))} />
+          <YAxis width={54} tickLine={false} axisLine={false} domain={yDomain ?? [0, 'auto']} tickFormatter={axisTick} />
           <Tooltip content={<ChartTooltip unit={unit} digits={digits} />} cursor={{ stroke: 'rgba(169,189,214,0.35)', strokeWidth: 1 }} />
           {refAreas.map((r, i) => (
             <ReferenceArea key={i} {...r} />

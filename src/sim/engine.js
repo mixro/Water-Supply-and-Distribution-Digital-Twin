@@ -572,9 +572,19 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
       for (const s of stations) {
         sample[`${s.id}:q`] = state.stations[s.id].flow;
         sample[`${s.id}:kw`] = state.stations[s.id].powerKw;
-        sample[`${s.id}:sec`] = state.stations[s.id].kwhPerM3;
+        sample[`${s.id}:sec`] = state.stations[s.id].flow > 0 ? state.stations[s.id].kwhPerM3 : null;
       }
       for (const id of TRANSMISSION) sample[`${id}:imb`] = state.pipelines[id].imbalance;
+      for (const p of plants) {
+        sample[`${p.id}:q`] = state.plants[p.id].production;
+        sample[`${p.id}:raw`] = state.plants[p.id].rawTurbidity;
+        sample[`${p.id}:turb`] = state.plants[p.id].turbidity;
+        sample[`${p.id}:cl`] = state.plants[p.id].chlorine;
+      }
+      for (const r of reservoirs) {
+        sample[`${r.id}:in`] = state.reservoirs[r.id].inflow;
+        sample[`${r.id}:out`] = state.reservoirs[r.id].outflow;
+      }
       state.history = state.history.length >= HISTORY_LEN ? [...state.history.slice(1), sample] : [...state.history, sample];
       const last = state.history.slice(-288);
       const kw = last.reduce((a, x) => a + x.totalKw, 0);

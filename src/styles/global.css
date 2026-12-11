@@ -250,3 +250,22 @@ table.t tr.selected td { background: rgba(34, 211, 238, 0.07); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+
+/* ---------- asset pages ---------- */
+.plant-card { text-align: left; color: inherit; cursor: pointer; padding: 14px 16px; font: inherit; }
+.plant-card:hover { border-color: var(--border-strong); }
+.plant-card.selected { border-color: var(--water); box-shadow: 0 0 0 1px var(--water) inset, var(--shadow); }
+.process { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.process-step {
+  position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border); font-size: 12.5px; color: var(--text-2);
+}
+.process-step:not(:last-child)::after { content: '›'; position: absolute; right: -8px; color: var(--muted); font-size: 16px; }
+.process-step.on { animation: proc 2.2s ease-in-out infinite; }
+@keyframes proc { 0%, 100% { border-color: var(--border); } 40% { border-color: var(--water); color: var(--text); box-shadow: 0 0 12px -2px var(--water-glow); } }
+.process-idx { width: 20px; height: 20px; border-radius: 50%; background: var(--panel-3); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-family: var(--mono); color: var(--water); }
+.pump-chip { display: inline-flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); min-width: 150px; }
+.tank-wave { animation: tankwave 3s linear infinite; }
+@keyframes tankwave { from { transform: translateX(-50px); } to { transform: translateX(0); } }
+.pipe-anim { stroke-dasharray: 6 6; animation: pipeflow 0.8s linear infinite; }
+@keyframes pipeflow { to { stroke-dashoffset: -12; } }
