@@ -6,6 +6,7 @@ import { plants, stations, reservoirs, zones, pipelines, byId } from '../../sim/
 import { GEO, GEO_PATHS, GEO_CENTER, GEO_ZOOM, BASEMAPS } from '../../sim/geo.js';
 import { ICON_SVG, iconForAsset } from '../icons/assetIcons.js';
 import { pipeWidth, pointAlong } from './geometry.js';
+import { computeLayout } from './layout.js';
 import './geomap.css';
 
 const fmt = (x) => (Number.isFinite(x) ? Math.round(x).toLocaleString('en-US') : '–');
@@ -19,14 +20,15 @@ function pressureState(p) {
 
 // divIcons are cached by their visual state so markers only re-render when something visible changes
 const iconCache = new Map();
-function markerIcon(key, html, size = 38) {
-  if (!iconCache.has(key)) {
-    iconCache.set(key, L.divIcon({ className: 'gm-wrap', html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }));
+function markerIcon(key, html, size = 38, delta = [0, 0]) {
+  const k = `${key}|${delta[0]},${delta[1]}`;
+  if (!iconCache.has(k)) {
+    iconCache.set(k, L.divIcon({ className: 'gm-wrap', html, iconSize: [size, size], iconAnchor: [size / 2 - delta[0], size / 2 - delta[1]] }));
   }
-  return iconCache.get(key);
+  return iconCache.get(k);
 }
 
-function assetIcon(id, state, selected, size = 38) {
+function assetIcon(id, state, selected, size = 38, delta) {
   const type = iconForAsset(id);
   let extra = '';
   let cls = state.cls ?? '';
@@ -39,7 +41,7 @@ function assetIcon(id, state, selected, size = 38) {
   const zsize = type === 'zone' ? size + 4 : size;
   const key = `${id}|${cls}|${spin}|${selected}|${extra}|${zsize}`;
   const html = `<div class="gm-marker gm-${type} ${cls} ${spin} ${selected ? 'selected' : ''}"><span class="gm-halo"></span><span class="gm-core">${ICON_SVG[type]}</span>${extra}</div>`;
-  return markerIcon(key, html, zsize);
+  return markerIcon(key, html, zsize, delta);
 }
 
 function leakIcon(status) {
@@ -119,8 +121,7 @@ function MapEvents({ onSelect, onZoom }) {
 }
 
 // Minimum zoom at which each asset's label appears, so the dense city centre stays legible
-const LABEL_ZOOM = { 'PS-RC': 13, 'PS-RJ': 13, 'PS-KB': 13, 'PS-KM': 13, 'PS-MT': 13 };
-const labelZoom = (id) => LABEL_ZOOM[id] ?? (id.startsWith('WTP') ? 0 : id.startsWith('Z-') ? 11 : 12);
+const labelZoom = (id) => (id.startsWith('PS') ? 12 : id.startsWith('R-') ? 11 : 0);
 
 const VIEWS = {
   network: { label: 'Whole network', bounds: () => L.latLngBounds(Object.values(GEO)).pad(0.06) },
@@ -153,6 +154,8 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
   const live = useRef({});
   const [zoom, setZoom] = useState(GEO_ZOOM);
   const size = zoom <= 10 ? 28 : zoom === 11 ? 32 : 38;
+  const layout = useMemo(() => computeLayout(zoom, size + 4, labelZoom), [zoom, size]);
+  const d = (id) => layout.delta[id] ?? [0, 0];
   const haloSize = Math.min(320, Math.round(70 * Math.pow(2, zoom - 10)));
   live.current = Object.fromEntries(pipelines.map((p) => [p.id, { v: sim.pipelines[p.id].velocity ?? 0, q: sim.pipelines[p.id].flow ?? 0 }]));
   const base = BASEMAPS[basemap] ?? BASEMAPS.dark;
@@ -160,18 +163,30 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
   const click = (id) => ({ click: (e) => { L.DomEvent.stopPropagation(e); onSelect?.(id); } });
   const dash = useMemo(() => Object.fromEntries(pipelines.map((p) => { const w = pipeWidth(p.diameter) * 0.8; return [p.id, `${Math.max(4, w * 1.3).toFixed(0)} ${Math.max(9, w * 2.6).toFixed(0)}`]; })), []);
 
-  const label = (id, title, value) =>
-    labels && zoom >= labelZoom(id) && (
-      <Tooltip permanent direction="bottom" offset={[0, 16]} className="gm-label" interactive={false}>
+  const label = (id, title, value) => {
+    const pl = labels ? layout.labels[id] : null;
+    if (pl)
+      return (
+        <Tooltip key={`perm-${pl.dir}-${pl.offset.join(',')}`} permanent direction={pl.dir} offset={pl.offset} className="gm-label" interactive={false}>
+          <strong>{title}</strong>
+          {value && <span>{value}</span>}
+        </Tooltip>
+      );
+    // label suppressed to avoid overlap: still available on hover
+    const [dx, dy] = d(id);
+    return (
+      <Tooltip key="hover" direction="top" offset={[dx, dy - 18]} className="gm-label" interactive={false}>
         <strong>{title}</strong>
         {value && <span>{value}</span>}
       </Tooltip>
     );
+  };
 
   return (
     <div className="geomap" style={{ height }}>
       <MapContainer center={GEO_CENTER} zoom={GEO_ZOOM} zoomControl={interactive} scrollWheelZoom={interactive} dragging={interactive} doubleClickZoom={interactive} attributionControl style={{ height: '100%', width: '100%' }} preferCanvas={false}>
-        <TileLayer key={basemap} url={base.url} attribution={base.attribution} subdomains="abcd" maxZoom={19} />
+        <TileLayer key={basemap} url={base.url} attribution={base.attribution} maxZoom={19} maxNativeZoom={base.maxZoom} />
+        {base.overlay && <TileLayer key={`${basemap}-ref`} url={base.overlay} maxZoom={19} maxNativeZoom={base.maxZoom} zIndex={2} className="gm-ref" />}
         <FitOnce />
         <MapEvents onSelect={onSelect} onZoom={setZoom} />
         {interactive && <ViewButtons />}
@@ -216,7 +231,7 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
         {plants.map((p) => {
           const ps = sim.plants[p.id];
           return (
-            <Marker key={p.id} position={GEO[p.id]} icon={assetIcon(p.id, { cls: ps.production > 0 ? 'on' : 'off' }, selected === p.id, size)} eventHandlers={click(p.id)}>
+            <Marker key={p.id} position={GEO[p.id]} icon={assetIcon(p.id, { cls: ps.production > 0 ? 'on' : 'off' }, selected === p.id, size, d(p.id))} eventHandlers={click(p.id)}>
               {label(p.id, p.short, `${fmt(ps.production)} m³/h`)}
             </Marker>
           );
@@ -227,7 +242,7 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
           const rs = sim.reservoirs[r.id];
           const cls = rs.pct < 0.15 ? 'warn' : 'on';
           return (
-            <Marker key={r.id} position={GEO[r.id]} icon={assetIcon(r.id, { cls, pct: rs.pct }, selected === r.id, size)} eventHandlers={click(r.id)}>
+            <Marker key={r.id} position={GEO[r.id]} icon={assetIcon(r.id, { cls, pct: rs.pct }, selected === r.id, size, d(r.id))} eventHandlers={click(r.id)}>
               {label(r.id, r.short, `${(rs.pct * 100).toFixed(0)} % · ${rs.trend >= 0 ? '▲' : '▼'}`)}
             </Marker>
           );
@@ -238,7 +253,7 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
           const st = sim.stations[s.id];
           const fault = st.pumps.some((p) => p.fault);
           return (
-            <Marker key={s.id} position={GEO[s.id]} icon={assetIcon(s.id, { cls: `${st.running ? 'on' : 'off'} ${fault ? 'fault' : ''}`, spin: st.running > 0 }, selected === s.id, size)} eventHandlers={click(s.id)}>
+            <Marker key={s.id} position={GEO[s.id]} icon={assetIcon(s.id, { cls: `${st.running ? 'on' : 'off'} ${fault ? 'fault' : ''}`, spin: st.running > 0 }, selected === s.id, size, d(s.id))} eventHandlers={click(s.id)}>
               {label(s.id, s.short, `${st.running}/${s.pumpCount} · ${fmt(st.powerKw)} kW`)}
             </Marker>
           );
@@ -248,7 +263,7 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
         {zones.map((z) => {
           const zs = sim.zones[z.id];
           return (
-            <Marker key={z.id} position={GEO[z.id]} icon={assetIcon(z.id, { cls: `p-${pressureState(zs.pressure)}` }, selected === z.id, size)} eventHandlers={click(z.id)}>
+            <Marker key={z.id} position={GEO[z.id]} icon={assetIcon(z.id, { cls: `p-${pressureState(zs.pressure)}` }, selected === z.id, size, d(z.id))} eventHandlers={click(z.id)}>
               {label(z.id, z.name, `${fmt(zs.inflow)} m³/h · ${zs.pressure.toFixed(0)} m`)}
             </Marker>
           );

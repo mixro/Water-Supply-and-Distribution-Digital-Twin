@@ -74,3 +74,5 @@
 .gm-views button { background: none; border: 0; border-right: 1px solid #1d3352; color: #a9bdd6; font: 500 12px var(--font); padding: 7px 10px; cursor: pointer; }
 .gm-views button:last-child { border-right: 0; }
 .gm-views button:hover { color: #fff; background: #18304d; }
+.geomap .gm-ref { pointer-events: none; }
+.geomap .leaflet-tooltip-pane { z-index: 650; }

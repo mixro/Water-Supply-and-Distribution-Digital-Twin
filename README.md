@@ -34,7 +34,7 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
   alarm bell when alarms are unacknowledged
 - Respects `prefers-reduced-motion`
 
-Map tiles come from CARTO / OpenStreetMap and Esri World Imagery and need an internet connection.
+Map tiles come from OpenStreetMap and Esri (dark gray canvas, world imagery and place-name reference layers). None needs an API key; they do need an internet connection.
 
 ## Engineering model
 
