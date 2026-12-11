@@ -7,6 +7,8 @@ import Inspector from '../components/network/Inspector.jsx';
 import EnergyByZone from '../components/EnergyByZone.jsx';
 import { Card, PageIntro } from '../components/ui.jsx';
 import { zoneEnergy, energyBreakdown } from '../sim/analytics.js';
+import { Map as MapIcon } from 'lucide-react';
+import { iconForAsset } from '../components/icons/assetIcons.js';
 import { f0, f2 } from '../utils/format.js';
 
 const LAYERS = [
@@ -65,6 +67,7 @@ export default function NetworkTwin() {
     <>
       <PageIntro
         title="Network twin"
+        icon={MapIcon}
         right={
           <div className="seg" role="group" aria-label="Map layers">
             {LAYERS.map((l) => (
@@ -111,12 +114,12 @@ export default function NetworkTwin() {
             <span className="muted">Line width ∝ pipe diameter{view === 'map' ? ' · positions approximate' : ''}</span>
           </div>
         </Card>
-        <Card title={selected ? 'Asset inspector' : 'Water journey & energy'} right={selected && <button className="btn sm" onClick={() => setSelected(null)}>Close</button>}>
+        <Card icon={selected ? iconForAsset(selected) : 'energy'} tone={selected ? 'water' : 'energy'} title={selected ? 'Asset inspector' : 'Water journey & energy'} right={selected && <button className="btn sm" onClick={() => setSelected(null)}>Close</button>}>
           {selected ? <Inspector id={selected} /> : <JourneyPanel sim={sim} />}
         </Card>
       </div>
 
-      <Card title="Energy embedded in each m³ delivered, by district" sub="48 h average specific energy of every stage on the supply path, grossed up for water lost before the customer tap">
+      <Card icon="zone" title="Energy embedded in each m³ delivered, by district" sub="48 h average specific energy of every stage on the supply path, grossed up for water lost before the customer tap">
         <EnergyByZone rows={zoneEnergy(sim)} />
       </Card>
     </>

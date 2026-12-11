@@ -3,6 +3,8 @@ import { useSim } from '../sim/SimulationContext.jsx';
 import { plants, byId } from '../sim/network.js';
 import { Card, PageIntro, Status, Meter, Tabs } from '../components/ui.jsx';
 import { TimeChart } from '../components/charts.jsx';
+import AssetIcon from '../components/icons/AssetIcon.jsx';
+import { Workflow, SlidersHorizontal, Activity, FlaskConical } from 'lucide-react';
 import { f0, f1, f2, compact } from '../utils/format.js';
 
 const PROCESS = {
@@ -42,7 +44,7 @@ export default function Plants() {
 
   return (
     <>
-      <PageIntro title="Treatment plants">
+      <PageIntro title="Treatment plants" icon="plant">
         Production, capacity headroom, process energy and finished-water quality at each source works. Reduce a plant’s
         availability to rehearse a raw-water shortage or a process outage and watch storage respond across the network.
       </PageIntro>
@@ -53,7 +55,7 @@ export default function Plants() {
           return (
             <button key={x.id} className={`card plant-card ${x.id === id ? 'selected' : ''}`} onClick={() => setId(x.id)}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
-                <strong>{x.name}</strong>
+                <strong className="cell-icon"><AssetIcon id={x.id} size={18} />{x.name}</strong>
                 {s.production > 0 ? <Status kind="good">Producing</Status> : <Status kind="neutral">Idle</Status>}
               </div>
               <div className="mono" style={{ fontSize: 22, margin: '8px 0 2px' }}>
@@ -74,7 +76,7 @@ export default function Plants() {
       <Tabs tabs={plants.map((x) => ({ id: x.id, label: x.short }))} value={id} onChange={setId} />
 
       <div className="grid g-main-side">
-        <Card title={`${p.name} · process train`} sub={`${p.type} · commissioned ${p.commissioned}`}>
+        <Card icon={Workflow} title={`${p.name} · process train`} sub={`${p.type} · commissioned ${p.commissioned}`}>
           <ProcessTrain steps={p.id === 'WTP-KB' ? PROCESS.ground : PROCESS.surface} active={ps.production > 0} />
           <div className="grid g3" style={{ marginTop: 16, gap: 12 }}>
             {[
@@ -93,7 +95,7 @@ export default function Plants() {
             ))}
           </div>
         </Card>
-        <Card title="Operations" sub="Scenario controls for this works">
+        <Card icon={SlidersHorizontal} title="Operations" sub="Scenario controls for this works">
           <div className="col" style={{ gap: 14 }}>
             <label className="field">
               Availability: {f0(avail * 100)} % ({f0((p.capacityM3d / 24) * avail)} m³/h deliverable)
@@ -118,7 +120,7 @@ export default function Plants() {
       </div>
 
       <div className="grid g2">
-        <Card title="Production" sub="m³/h, last 48 h">
+        <Card icon={Activity} title="Production" sub="m³/h, last 48 h">
           <TimeChart
             data={sim.history}
             unit="m³/h"
@@ -127,7 +129,7 @@ export default function Plants() {
             refLines={[{ y: (p.capacityM3d / 24) * avail, label: 'Available capacity', color: 'rgba(251,179,21,0.7)' }]}
           />
         </Card>
-        <Card title="Turbidity" sub="Raw vs treated water, NTU (separate scales)">
+        <Card icon={FlaskConical} tone="good" title="Turbidity" sub="Raw vs treated water, NTU (separate scales)">
           <div className="grid g2" style={{ gap: 10 }}>
             <TimeChart data={sim.history} unit="NTU" digits={1} height={210} series={[{ key: `${id}:raw`, name: 'Raw water', color: 'var(--s4)', type: 'line' }]} />
             <TimeChart data={sim.history} unit="NTU" digits={2} height={210} series={[{ key: `${id}:turb`, name: 'Treated', color: 'var(--s3)', type: 'line' }]} refLines={[{ y: 1, label: 'Target 1 NTU' }]} />

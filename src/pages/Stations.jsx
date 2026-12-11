@@ -5,6 +5,8 @@ import { stations, byId } from '../sim/network.js';
 import { headloss, pumpEfficiency } from '../sim/hydraulics.js';
 import { Card, PageIntro, Status, Tabs } from '../components/ui.jsx';
 import { TimeChart, ChartTooltip, Legend, SERIES } from '../components/charts.jsx';
+import AssetIcon from '../components/icons/AssetIcon.jsx';
+import { LineChart, Gauge, Activity } from 'lucide-react';
 import { f0, f1, f2, f3 } from '../utils/format.js';
 
 function staticHead(sim, s) {
@@ -95,7 +97,7 @@ export default function Stations() {
 
   return (
     <>
-      <PageIntro title="Pumping stations">
+      <PageIntro title="Pumping stations" icon="pump">
         Pump curves, system curves and live operating points for every high-lift, booster and borehole station. Pumps
         rotate duty by running hours; override any pump to ON or OFF to test the effect on storage and energy.
       </PageIntro>
@@ -112,7 +114,7 @@ export default function Stations() {
                 const faults = xs.pumps.filter((p) => p.fault).length;
                 return (
                   <tr key={x.id} className={`clickable ${x.id === id ? 'selected' : ''}`} onClick={() => setId(x.id)}>
-                    <td>{x.name}</td>
+                    <td><span className="cell-icon"><AssetIcon name="pump" size={16} spin={xs.running > 0} />{x.name}</span></td>
                     <td className="muted">{x.kind}{x.vsd ? ' · VSD' : ''}</td>
                     <td className="mono">{xs.running}/{x.pumpCount}</td>
                     <td className="num">{f0(xs.flow)}</td>
@@ -132,10 +134,10 @@ export default function Stations() {
       <Tabs tabs={stations.map((x) => ({ id: x.id, label: x.short }))} value={id} onChange={setId} />
 
       <div className="grid g2">
-        <Card title="Pump and system curves" sub={`${s.name} · ${s.pumpCount} × ${s.motorKw} kW pumps, ${s.dutyPumps} duty`}>
+        <Card icon={LineChart} title="Pump and system curves" sub={`${s.name} · ${s.pumpCount} × ${s.motorKw} kW pumps, ${s.dutyPumps} duty`}>
           <PumpCurves sim={sim} s={s} />
         </Card>
-        <Card title="Pump efficiency curve" sub={`Best efficiency ${f0(s.etaMax * 100)} % at ${f0(s.bepQ)} m³/h per pump`}>
+        <Card icon={Gauge} title="Pump efficiency curve" sub={`Best efficiency ${f0(s.etaMax * 100)} % at ${f0(s.bepQ)} m³/h per pump`}>
           <EfficiencyCurve sim={sim} s={s} />
           <div className="grid g3" style={{ gap: 10, marginTop: 10 }}>
             {[
@@ -155,12 +157,12 @@ export default function Stations() {
         </Card>
       </div>
 
-      <Card title="Pump sets" sub="Condition monitoring and operator overrides">
+      <Card icon="pump" title="Pump sets" sub="Condition monitoring and operator overrides">
         <div className="row wrap" style={{ gap: 12, alignItems: 'stretch' }}>
           {st.pumps.map((p) => (
             <div key={p.id} className="pump-chip">
               <div className="row" style={{ justifyContent: 'space-between' }}>
-                <strong>{p.label}</strong>
+                <strong className="cell-icon"><AssetIcon name="pump" size={18} spin={p.running} />{p.label}</strong>
                 {p.fault ? <Status kind="crit">Fault</Status> : p.running ? <Status kind="good">Running</Status> : <Status kind="neutral">Standby</Status>}
               </div>
               {p.fault && <div className="tiny" style={{ color: '#ff9a9a' }}>{p.faultReason}</div>}
@@ -181,10 +183,10 @@ export default function Stations() {
       </Card>
 
       <div className="grid g2">
-        <Card title="Station flow" sub="m³/h, last 48 h">
+        <Card icon={Activity} title="Station flow" sub="m³/h, last 48 h">
           <TimeChart data={sim.history} unit="m³/h" height={210} series={[{ key: `${id}:q`, name: 'Flow', color: 'var(--s1)', type: 'area' }]} />
         </Card>
-        <Card title="Specific energy" sub="kWh per m³ pumped, last 48 h">
+        <Card icon="energy" tone="energy" title="Specific energy" sub="kWh per m³ pumped, last 48 h">
           <TimeChart data={sim.history} unit="kWh/m³" digits={3} height={210} series={[{ key: `${id}:sec`, name: 'kWh/m³', color: 'var(--s7)', type: 'line' }]} />
         </Card>
       </div>

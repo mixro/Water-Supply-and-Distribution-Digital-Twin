@@ -4,6 +4,7 @@ import { reservoirs, stations, zones, byId } from '../sim/network.js';
 import { Card, PageIntro, Status } from '../components/ui.jsx';
 import { TimeChart, SERIES } from '../components/charts.jsx';
 import { levelKind } from './Overview.jsx';
+import { Database, Activity } from 'lucide-react';
 import { f0, f1, f2 } from '../utils/format.js';
 
 function Tank({ pct, inflow, outflow }) {
@@ -44,7 +45,7 @@ export default function Reservoirs() {
   const { sim } = useSim();
   return (
     <>
-      <PageIntro title="Reservoirs & storage tanks">
+      <PageIntro title="Reservoirs & storage tanks" icon="reservoir">
         Service storage balances steady pumping against the double-peaked daily demand. Levels fall through the morning and
         evening peaks and recover overnight; the twin projects time-to-empty from the current net outflow.
       </PageIntro>
@@ -57,7 +58,7 @@ export default function Reservoirs() {
           const fedBy = stations.filter((s) => s.to === r.id).map((s) => s.short);
           const retention = rs.outflow > 0 ? rs.volume / rs.outflow : null;
           return (
-            <Card key={r.id} title={r.name} sub={r.construction} right={<Status kind={kind}>{label}</Status>}>
+            <Card key={r.id} icon="reservoir" title={r.name} sub={r.construction} right={<Status kind={kind}>{label}</Status>}>
               <div className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
                 <Tank pct={rs.pct} inflow={rs.inflow} outflow={rs.outflow} />
                 <table className="t" style={{ fontSize: 12.5 }}>
@@ -78,7 +79,7 @@ export default function Reservoirs() {
             </Card>
           );
         })}
-        <Card title="Storage summary">
+        <Card icon={Database} title="Storage summary">
           <div className="col" style={{ gap: 6 }}>
             <div className="mono" style={{ fontSize: 28 }}>{f0((sim.totals.storage / sim.totals.storageCap) * 100)} %</div>
             <div className="small muted">{f0(sim.totals.storage)} of {f0(sim.totals.storageCap)} m³ in service storage</div>
@@ -90,7 +91,7 @@ export default function Reservoirs() {
         </Card>
       </div>
 
-      <Card title="Reservoir levels" sub="% of top water level, last 48 h">
+      <Card icon={Activity} title="Reservoir levels" sub="% of top water level, last 48 h">
         <TimeChart
           data={sim.history}
           unit="%"

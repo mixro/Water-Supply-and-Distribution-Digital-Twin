@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Zap, Gauge, Coins, Clock, Leaf, Factory } from 'lucide-react';
+import { Zap, Gauge, Coins, Clock, Leaf, Calculator as CalcIcon, BookOpen, PieChart } from 'lucide-react';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { stations, TARIFF } from '../sim/network.js';
 import { Card, Kpi, PageIntro, Status } from '../components/ui.jsx';
@@ -7,6 +7,7 @@ import { TimeChart, SERIES } from '../components/charts.jsx';
 import EnergyByZone from '../components/EnergyByZone.jsx';
 import { zoneEnergy, energyBreakdown, idealKwhPerM3 } from '../sim/analytics.js';
 import { hourOf, fmtDay } from '../sim/time.js';
+import AssetIcon from '../components/icons/AssetIcon.jsx';
 import { f0, f1, f2, f3, compact, tzs } from '../utils/format.js';
 
 /** Grid emission factor used for an indicative CO₂ figure (assumed, kg CO₂ per kWh). */
@@ -86,6 +87,8 @@ export default function Energy() {
     <>
       <PageIntro
         title="Energy & kWh per cubic metre"
+        icon="energy"
+        tone="energy"
         right={
           <>
             <span className="small muted">Pump scheduling</span>
@@ -102,7 +105,7 @@ export default function Energy() {
 
       <div className="kpis">
         <Kpi hero icon={Zap} label="kWh/m³ delivered (24 h)" value={f3(sim.rolling.kwhPerM3)} foot={`Today so far ${f3(today?.kwhPerM3)} · now ${f2(T.kwhPerM3)}`} />
-        <Kpi icon={Factory} label="kWh/m³ produced (now)" value={f3(T.kwhPerM3Produced)} foot="Per m³ leaving the treatment works" />
+        <Kpi icon="plant" label="kWh/m³ produced (now)" value={f3(T.kwhPerM3Produced)} foot="Per m³ leaving the treatment works" />
         <Kpi icon={Gauge} label="Wire-to-water efficiency" value={f1(wireToWater)} unit="%" foot="Hydraulic ÷ electrical power, running pumps" />
         <Kpi icon={Clock} label="Energy today" value={compact(today?.energyKwh ?? 0)} unit="kWh" foot={`${f0(((today?.peakKwh ?? 0) / Math.max(1, today?.energyKwh ?? 1)) * 100)} % in peak tariff hours`} />
         <Kpi icon={Coins} label="Energy cost today" value={tzs(today?.cost ?? 0)} foot={`Now ${tzs(T.costPerHour)}/h · ${T.tariff.name}`} />
@@ -110,7 +113,7 @@ export default function Energy() {
       </div>
 
       <div className="grid g-main-side">
-        <Card title="Electrical load by pumping station" sub="Stacked, last 48 h · shaded bands are peak-tariff hours (18:00–22:00)">
+        <Card icon="pump" title="Electrical load by pumping station" sub="Stacked, last 48 h · shaded bands are peak-tariff hours (18:00–22:00)">
           <TimeChart
             data={sim.history}
             unit="kW"
@@ -120,7 +123,7 @@ export default function Energy() {
             series={stations.map((s, i) => ({ key: `${s.id}:kw`, name: s.short, color: SERIES[i], type: 'area' }))}
           />
         </Card>
-        <Card title="Where the energy goes" sub="Current electrical load by stage">
+        <Card icon={PieChart} tone="energy" title="Where the energy goes" sub="Current electrical load by stage">
           <div className="col" style={{ gap: 12 }}>
             {[
               ['High-lift & borehole pumping', b.highlift, 'var(--s7)'],
@@ -144,7 +147,7 @@ export default function Energy() {
         </Card>
       </div>
 
-      <Card title="Pumping station performance" sub="Live operating point and specific energy" flush>
+      <Card icon={Gauge} title="Pumping station performance" sub="Live operating point and specific energy" flush>
         <div className="table-wrap">
           <table className="t">
             <thead>
@@ -160,7 +163,7 @@ export default function Energy() {
                 const kind = norm == null ? ['neutral', 'Idle'] : norm < 0.4 ? ['good', 'Efficient'] : norm < 0.5 ? ['warn', 'Fair'] : ['serious', 'Review'];
                 return (
                   <tr key={s.id}>
-                    <td>{s.name}</td>
+                    <td><span className="cell-icon"><AssetIcon name="pump" size={16} spin={st.running > 0} />{s.name}</span></td>
                     <td className="mono">{st.running}/{s.pumpCount}</td>
                     <td className="num">{f0(st.flow)}</td>
                     <td className="num">{f1(st.head)}</td>
@@ -182,15 +185,15 @@ export default function Energy() {
       </Card>
 
       <div className="grid g2">
-        <Card title="Energy per m³ delivered, by district" sub="Supply-path energy grossed up for losses (48 h average)">
+        <Card icon="zone" title="Energy per m³ delivered, by district" sub="Supply-path energy grossed up for losses (48 h average)">
           <EnergyByZone rows={zoneRows} height={250} />
         </Card>
-        <Card title="Specific energy calculator" sub="Energy to pump one cubic metre against a given head">
+        <Card icon={CalcIcon} title="Specific energy calculator" sub="Energy to pump one cubic metre against a given head">
           <Calculator />
         </Card>
       </div>
 
-      <Card title="Daily energy ledger" flush>
+      <Card icon={BookOpen} title="Daily energy ledger" flush>
         <div className="table-wrap">
           <table className="t">
             <thead>

@@ -4,6 +4,8 @@ import { zones, byId } from '../sim/network.js';
 import { Card, PageIntro, Status, Tabs } from '../components/ui.jsx';
 import { TimeChart, SERIES } from '../components/charts.jsx';
 import { pressureKind } from './Overview.jsx';
+import AssetIcon from '../components/icons/AssetIcon.jsx';
+import { Activity, Gauge } from 'lucide-react';
 import { f0, f1 } from '../utils/format.js';
 
 const SCENARIOS = [
@@ -31,6 +33,7 @@ export default function Monitoring() {
     <>
       <PageIntro
         title="Pressure & flow monitoring"
+        icon="sensor"
         right={
           <>
             <span className="small muted">Demand scenario</span>
@@ -47,7 +50,7 @@ export default function Monitoring() {
         exposes leaks and abnormal use.
       </PageIntro>
 
-      <Card title="DMA pressure summary" sub="Last 24 h, 5-minute samples · service level target ≥ 10 m at the critical point" flush>
+      <Card icon="sensor" title="DMA pressure summary" sub="Last 24 h, 5-minute samples · service level target ≥ 10 m at the critical point" flush>
         <div className="table-wrap">
           <table className="t">
             <thead>
@@ -62,7 +65,7 @@ export default function Monitoring() {
                 const [k, label] = pressureKind(xs.pressure);
                 return (
                   <tr key={x.id} className={`clickable ${x.id === zid ? 'selected' : ''}`} onClick={() => setZid(x.id)}>
-                    <td>{x.name}</td>
+                    <td><span className="cell-icon"><AssetIcon id={x.id} size={16} />{x.name}</span></td>
                     <td className="num">{f1(xs.meterPressure)}</td>
                     <td className="num">{f1(p.min)}</td>
                     <td className="num">{f1(p.avg)}</td>
@@ -83,7 +86,7 @@ export default function Monitoring() {
       <Tabs tabs={zones.map((x) => ({ id: x.id, label: x.name }))} value={zid} onChange={setZid} />
 
       <div className="grid g2">
-        <Card title={`${z.name}: inlet flow`} sub={`Measured vs twin expectation, m³/h · now ${f0(zs.meterFlow)} vs ${f0(zs.expected)}`}>
+        <Card icon={Activity} title={`${z.name}: inlet flow`} sub={`Measured vs twin expectation, m³/h · now ${f0(zs.meterFlow)} vs ${f0(zs.expected)}`}>
           <TimeChart
             data={sim.history}
             unit="m³/h"
@@ -94,7 +97,7 @@ export default function Monitoring() {
             ]}
           />
         </Card>
-        <Card title={`${z.name}: critical-point pressure`} sub={`Measured vs twin expectation, m · now ${f1(zs.meterPressure)} vs ${f1(zs.expectedPressure)}`}>
+        <Card icon={Gauge} title={`${z.name}: critical-point pressure`} sub={`Measured vs twin expectation, m · now ${f1(zs.meterPressure)} vs ${f1(zs.expectedPressure)}`}>
           <TimeChart
             data={sim.history}
             unit="m"
@@ -109,7 +112,7 @@ export default function Monitoring() {
         </Card>
       </div>
 
-      <Card title="Pressure across all DMAs" sub="Critical-point pressure, m, last 48 h">
+      <Card icon="zone" title="Pressure across all DMAs" sub="Critical-point pressure, m, last 48 h">
         <TimeChart
           data={sim.history}
           unit="m"

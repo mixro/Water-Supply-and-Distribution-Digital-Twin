@@ -14,7 +14,7 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 | Module | What it shows |
 |---|---|
 | **Overview** | KPIs (24 h kWh/m³, production, consumption, NRW, storage, MW, cost, alarms), live mini-map, supply/demand and energy trends, DMA status, event log |
-| **Network Twin** | Animated SVG schematic: droplet speed follows modelled pipe velocity and droplet count follows flow; spinning pump impellers, live tank levels, pressure halos, leak markers, asset inspector with pump overrides and leak injection; embedded energy per m³ by district |
+| **Network Twin** | Geographic Leaflet map (dark, streets or satellite basemap) with assets at approximate real positions across Dar es Salaam and the Coast Region, plus a schematic view. Animated flow: droplet speed follows modelled pipe velocity and droplet count follows flow; spinning pump impellers, live tank levels, pressure halos, leak markers, asset inspector with pump overrides and leak injection; embedded energy per m³ by district |
 | **Treatment Plants** | Process train, output vs capacity, turbidity / chlorine / pH against targets, availability scenarios |
 | **Pumping Stations** | Pump and system curves with the live operating point, efficiency curve, pump-set condition data, AUTO/ON/OFF overrides |
 | **Reservoirs & Tanks** | Animated tank gauges, inflow/outflow, time-to-empty, retention, 48 h level trends |
@@ -24,6 +24,17 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 | **Leakage Detection** | Transmission flow balance, DMA residual (CUSUM-style), minimum night flow; incidents, time to detect, crew dispatch, leak simulator |
 | **Demand Forecast** | Holt-Winters (weekly season) with back-test vs seasonal-naive, 90 % intervals, what-ifs; 15-year demand vs capacity planning |
 | **Alarms & Events** | Active and historical alarms, severity filters, acknowledgement, event log |
+
+## Look and feel
+
+- Custom line-icon set for treatment works, pumps, reservoirs, districts, pipes, boreholes, leaks and sensors, used in
+  the navigation, map markers, tables and card headers
+- Real-time motion: scrolling SCADA ticker, count-up readouts that flash on change, sparklines in KPI tiles,
+  spinning pump impellers, breathing pressure halos, rippling leak markers, staggered card entrance and a ringing
+  alarm bell when alarms are unacknowledged
+- Respects `prefers-reduced-motion`
+
+Map tiles come from CARTO / OpenStreetMap and Esri World Imagery and need an internet connection.
 
 ## Engineering model
 

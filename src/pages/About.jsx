@@ -1,5 +1,6 @@
 import { Card, PageIntro } from '../components/ui.jsx';
 import { plants, stations, reservoirs, zones, pipelines } from '../sim/network.js';
+import { Info, Cpu } from 'lucide-react';
 import { f0 } from '../utils/format.js';
 
 const Eq = ({ children }) => <div className="disclaimer mono" style={{ fontSize: 12.5, margin: '6px 0 10px' }}>{children}</div>;
@@ -9,7 +10,7 @@ export default function About() {
   const pop = zones.reduce((a, z) => a + z.population, 0);
   return (
     <>
-      <PageIntro title="About the twin">
+      <PageIntro title="About the twin" icon={Info}>
         AquaTwin is a demonstration digital twin of an urban water supply and distribution system. It couples a
         time-stepped hydraulic and operational simulation with the dashboards an operations centre would use.
       </PageIntro>
@@ -39,7 +40,7 @@ export default function About() {
       </div>
 
       <div className="grid g2">
-        <Card title="Hydraulic model">
+        <Card icon="pipe" title="Hydraulic model">
           <p className="small muted" style={{ marginTop: 0 }}>Friction losses in every main use the Hazen–Williams equation:</p>
           <Eq>h<sub>f</sub> = 10.67 · L · Q<sup>1.852</sup> / (C<sup>1.852</sup> · D<sup>4.87</sup>)</Eq>
           <p className="small muted">
@@ -53,7 +54,7 @@ export default function About() {
             critical point is the reservoir head minus elevation and feeder friction.
           </p>
         </Card>
-        <Card title="Energy accounting">
+        <Card icon="energy" tone="energy" title="Energy accounting">
           <p className="small muted" style={{ marginTop: 0 }}>Electrical input of each running pump set:</p>
           <Eq>P = ρ · g · Q · H / (η<sub>pump</sub> · η<sub>motor</sub>)</Eq>
           <p className="small muted">
@@ -67,7 +68,7 @@ export default function About() {
             leaking cubic metre was already treated and pumped.
           </p>
         </Card>
-        <Card title="Demand and leakage">
+        <Card icon="leak" tone="crit" title="Demand and leakage">
           <p className="small muted" style={{ marginTop: 0 }}>
             Consumer demand = base demand × diurnal profile × day-of-week factor × temperature factor × scenario, with
             measurement noise. Background leakage is pressure dependent (FAVAD), bursts behave as orifices:
@@ -79,7 +80,7 @@ export default function About() {
             DMAs are often only caught at night, as in practice.
           </p>
         </Card>
-        <Card title="Forecasting and technology">
+        <Card icon={Cpu} title="Forecasting and technology">
           <p className="small muted" style={{ marginTop: 0 }}>
             Short-term demand uses multiplicative Holt-Winters with a 168-hour season, tuned by grid search and
             back-tested against a seasonal-naive benchmark. Long-term planning compounds population growth and

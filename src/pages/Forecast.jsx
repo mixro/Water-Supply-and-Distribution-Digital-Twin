@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import { TrendingUp, Target, CalendarClock, Gauge } from 'lucide-react';
+import { TrendingUp, Target, CalendarClock, Gauge, LineChart, CalendarDays, SlidersHorizontal } from 'lucide-react';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { zones, plants } from '../sim/network.js';
 import { buildArchive, forecastZone, planningProjection } from '../sim/forecast.js';
@@ -51,6 +51,7 @@ export default function Forecast() {
     <>
       <PageIntro
         title="Water demand forecasting"
+        icon={TrendingUp}
         right={
           <select value={target} onChange={(e) => setTarget(e.target.value)} aria-label="Forecast area">
             <option value="ALL">Whole system</option>
@@ -72,6 +73,7 @@ export default function Forecast() {
 
       <Card
         title="Hourly demand: last 7 days and 7-day forecast"
+        icon={LineChart}
         sub="Inflow including leakage, m³/h · shaded band = 90 % prediction interval"
         right={
           <label className="row small" style={{ gap: 8 }}>
@@ -99,7 +101,7 @@ export default function Forecast() {
       </Card>
 
       <div className="grid g2">
-        <Card title="Back-test on the most recent week" sub={`Model trained on earlier weeks · α=${fc.model.params.alpha}, β=${fc.model.params.beta}, γ=${fc.model.params.gamma}`}>
+        <Card icon={Target} title="Back-test on the most recent week" sub={`Model trained on earlier weeks · α=${fc.model.params.alpha}, β=${fc.model.params.beta}, γ=${fc.model.params.gamma}`}>
           <TimeChart
             data={fc.backtest}
             unit="m³/h"
@@ -111,7 +113,7 @@ export default function Forecast() {
             ]}
           />
         </Card>
-        <Card title="Daily forecast" flush>
+        <Card icon={CalendarDays} title="Daily forecast" flush>
           <div className="table-wrap">
             <table className="t">
               <thead>
@@ -133,7 +135,7 @@ export default function Forecast() {
       </div>
 
       <div className="grid g-main-side">
-        <Card title="Long-term planning: demand vs production capacity" sub="Average-day requirement including losses; peak day = 1.15 × average">
+        <Card icon="plant" title="Long-term planning: demand vs production capacity" sub="Average-day requirement including losses; peak day = 1.15 × average">
           <Legend
             series={[
               { key: 'required', name: 'Required production (avg day)', color: 'var(--s2)' },
@@ -155,7 +157,7 @@ export default function Forecast() {
             </ComposedChart>
           </ResponsiveContainer>
         </Card>
-        <Card title="Planning assumptions">
+        <Card icon={SlidersHorizontal} title="Planning assumptions">
           <div className="col" style={{ gap: 14 }}>
             <label className="field">
               Population & connection growth: {growth.toFixed(1)} % per year

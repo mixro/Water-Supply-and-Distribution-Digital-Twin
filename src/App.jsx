@@ -17,7 +17,7 @@ const About = lazy(() => import('./pages/About.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 const page = (C) => (
-  <Suspense fallback={<div className="empty">Loading…</div>}>
+  <Suspense fallback={<div className="skeleton-page"><div className="sk sk-title" /><div className="sk-row"><div className="sk" /><div className="sk" /><div className="sk" /></div><div className="sk sk-big" /></div>}>
     <C />
   </Suspense>
 );

@@ -4,6 +4,8 @@ import { pipelines, byId } from '../sim/network.js';
 import { Card, PageIntro, Status } from '../components/ui.jsx';
 import { TimeChart } from '../components/charts.jsx';
 import Inspector from '../components/network/Inspector.jsx';
+import AssetIcon from '../components/icons/AssetIcon.jsx';
+import { ShieldAlert, Activity } from 'lucide-react';
 import { f0, f1, f2 } from '../utils/format.js';
 
 const MATERIAL_RISK = {
@@ -79,7 +81,7 @@ export default function Pipelines() {
 
   return (
     <>
-      <PageIntro title="Pipeline network">
+      <PageIntro title="Pipeline network" icon="pipe">
         Asset register of the trunk and feeder mains ({f0(totalKm)} km modelled) with live hydraulics and an indicative
         risk ranking to prioritise renewal. Transmission mains are metered at both ends for flow-balance leak detection.
       </PageIntro>
@@ -101,7 +103,7 @@ export default function Pipelines() {
                 return (
                   <tr key={p.id} className={`clickable ${selected === p.id ? 'selected' : ''}`} onClick={() => setSelected(p.id)}>
                     <td className="mono">{p.id}</td>
-                    <td>{p.name}</td>
+                    <td><span className="cell-icon"><AssetIcon id={p.id} size={16} />{p.name}</span></td>
                     <td className="muted">{p.role}</td>
                     <td className="num">{p.diameter}</td>
                     <td className="num">{f1(p.length)}</td>
@@ -120,13 +122,13 @@ export default function Pipelines() {
       </Card>
 
       <div className="grid g3">
-        <Card title="Risk matrix" sub="Likelihood × consequence (1–5 each). Click a dot.">
+        <Card icon={ShieldAlert} tone="warn" title="Risk matrix" sub="Likelihood × consequence (1–5 each). Click a dot.">
           <RiskMatrix rows={rows} selected={selected} onSelect={setSelected} />
         </Card>
-        <Card title="Selected main">
+        <Card icon="pipe" title="Selected main">
           <Inspector id={selected} />
         </Card>
-        <Card title="Flow" sub={`${sel.name}, m³/h`}>
+        <Card icon={Activity} title="Flow" sub={`${sel.name}, m³/h`}>
           <TimeChart
             data={sim.history}
             unit="m³/h"

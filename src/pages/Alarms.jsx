@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCheck } from 'lucide-react';
+import { Check, CheckCheck, BellRing, ScrollText } from 'lucide-react';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { byId } from '../sim/network.js';
 import { Card, PageIntro, Status, SEVERITY_KIND } from '../components/ui.jsx';
@@ -25,6 +25,8 @@ export default function Alarms() {
     <>
       <PageIntro
         title="Alarms & events"
+        icon={BellRing}
+        tone="crit"
         right={
           <button className="btn" onClick={actions.acknowledgeAll} disabled={!active.some((a) => !a.acknowledged)}>
             <CheckCheck /> Acknowledge all
@@ -84,7 +86,7 @@ export default function Alarms() {
         )}
       </Card>
 
-      <Card title="Event log" right={
+      <Card icon={ScrollText} title="Event log" right={
         <select value={etype} onChange={(e) => setEtype(e.target.value)} aria-label="Event type">
           {EVENT_TYPES.map((t) => <option key={t} value={t}>{t === 'all' ? 'All events' : t[0].toUpperCase() + t.slice(1)}</option>)}
         </select>

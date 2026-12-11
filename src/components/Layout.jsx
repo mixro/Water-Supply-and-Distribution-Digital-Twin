@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import { Menu, Pause, Play, Bell, SkipForward } from 'lucide-react';
 import Logo from './Logo.jsx';
+import LiveTicker from './LiveTicker.jsx';
 import { NAV, TITLES } from './nav.js';
 import { useSim, SPEEDS } from '../sim/SimulationContext.jsx';
 import { fmtTime, fmtDate } from '../sim/time.js';
@@ -73,7 +74,7 @@ export default function Layout() {
           <button className="btn icon hide-sm" onClick={actions.stepHour} title="Advance 1 hour" aria-label="Advance one hour">
             <SkipForward />
           </button>
-          <Link to="/alarms" className="btn icon ghost" style={{ position: 'relative' }} aria-label="Alarms">
+          <Link to="/alarms" className={`btn icon ghost ${counts.alarms > 0 ? 'bell-ring' : ''}`} style={{ position: 'relative' }} aria-label="Alarms">
             <Bell />
             {counts.alarms > 0 && (
               <span className="count-badge" style={{ position: 'absolute', top: -4, right: -6 }}>{counts.alarms}</span>
@@ -87,7 +88,8 @@ export default function Layout() {
             </div>
           </div>
         </header>
-        <main className="content">
+        <LiveTicker />
+        <main className="content page-enter" key={base}>
           <Outlet />
         </main>
       </div>

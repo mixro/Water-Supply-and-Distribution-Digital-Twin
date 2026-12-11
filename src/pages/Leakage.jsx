@@ -5,6 +5,7 @@ import { zones, pipelines, byId } from '../sim/network.js';
 import { Card, Kpi, PageIntro, Status, Tabs } from '../components/ui.jsx';
 import { TimeChart, SERIES } from '../components/charts.jsx';
 import { hourOf, fmtDateTime } from '../sim/time.js';
+import { ClipboardList, MoonStar, Activity } from 'lucide-react';
 import { f0, f1, compact, tzs, duration } from '../utils/format.js';
 
 /** Assumed marginal cost of producing and pumping 1 m³ (energy + chemicals), TZS. Illustrative. */
@@ -89,6 +90,8 @@ export default function Leakage() {
     <>
       <PageIntro
         title="Leakage detection"
+        icon="leak"
+        tone="crit"
         right={
           <>
             <label className="row small" style={{ gap: 6 }}>
@@ -108,16 +111,16 @@ export default function Leakage() {
       </PageIntro>
 
       <div className="kpis">
-        <Kpi icon={Siren} label="Leaks awaiting action" value={open.length} foot="Detected, crew not yet dispatched" />
-        <Kpi icon={Wrench} label="Repairs in progress" value={repairing.length} foot={`${sim.leaks.filter((l) => l.status === 'repaired').length} repaired this session`} />
+        <Kpi icon={Siren} tone="crit" label="Leaks awaiting action" value={open.length} foot="Detected, crew not yet dispatched" />
+        <Kpi icon={Wrench} tone="warn" label="Repairs in progress" value={repairing.length} foot={`${sim.leaks.filter((l) => l.status === 'repaired').length} repaired this session`} />
         <Kpi icon={Timer} label="Mean time to detect" value={Number.isFinite(avgDetect) ? duration(avgDetect) : '–'} foot={`${detectedAll.length} detections`} />
-        <Kpi icon={Droplets} label="Water lost today" value={compact(lostToday)} unit="m³" foot="Background leakage + bursts" />
+        <Kpi icon="leak" tone="crit" label="Water lost today" value={compact(lostToday)} unit="m³" foot="Background leakage + bursts" />
         <Kpi icon={Coins} label="Value of water lost today" value={tzs(lostToday * COST_PER_M3)} foot={`At an assumed TZS ${COST_PER_M3}/m³ marginal cost`} />
         <Kpi icon={Percent} label="NRW (24 h)" value={f1(sim.rolling.nrwPct)} unit="%" foot="Share of supplied water not reaching customers" />
       </div>
 
       <div className="grid g-main-side">
-        <Card title="Leak incidents" flush>
+        <Card icon={ClipboardList} title="Leak incidents" flush>
           {leaks.length === 0 ? (
             <div className="empty">No leaks detected yet. Inject one or wait for a random burst.</div>
           ) : (
@@ -157,13 +160,13 @@ export default function Leakage() {
             </div>
           )}
         </Card>
-        <Card title="Leak simulator" sub="Inject a burst to test the detectors">
+        <Card icon="leak" tone="crit" title="Leak simulator" sub="Inject a burst to test the detectors">
           <InjectForm />
         </Card>
       </div>
 
       <div className="grid g2">
-        <Card title="DMA residual: measured − expected inflow" sub={`Alarm when the smoothed residual stays above ${f0(residualThreshold)} m³/h for 20 min`}>
+        <Card icon="zone" title="DMA residual: measured − expected inflow" sub={`Alarm when the smoothed residual stays above ${f0(residualThreshold)} m³/h for 20 min`}>
           <Tabs tabs={zones.map((x) => ({ id: x.id, label: x.name }))} value={zid} onChange={setZid} />
           <div style={{ marginTop: 10 }}>
             <TimeChart
@@ -176,7 +179,7 @@ export default function Leakage() {
             />
           </div>
         </Card>
-        <Card title="Transmission flow balance: inlet − outlet" sub={`Alarm when imbalance stays above ${f0(pThreshold)} m³/h for 12 min`}>
+        <Card icon="pipe" title="Transmission flow balance: inlet − outlet" sub={`Alarm when imbalance stays above ${f0(pThreshold)} m³/h for 12 min`}>
           <Tabs tabs={TRANSMISSION.map((x) => ({ id: x.id, label: x.id }))} value={pid} onChange={setPid} />
           <div style={{ marginTop: 10 }}>
             <TimeChart
@@ -192,7 +195,7 @@ export default function Leakage() {
       </div>
 
       <div className="grid g2">
-        <Card title="Minimum night flow analysis" sub="Last night, 02:00–04:00 · leakage ≈ MNF − legitimate night use" flush>
+        <Card icon={MoonStar} title="Minimum night flow analysis" sub="Last night, 02:00–04:00 · leakage ≈ MNF − legitimate night use" flush>
           <div className="table-wrap">
             <table className="t">
               <thead>
@@ -213,7 +216,7 @@ export default function Leakage() {
             </table>
           </div>
         </Card>
-        <Card title="Losses over time" sub="Total leakage and burst flow across the network, m³/h">
+        <Card icon={Activity} tone="crit" title="Losses over time" sub="Total leakage and burst flow across the network, m³/h">
           <TimeChart data={sim.history} unit="m³/h" height={240} series={[{ key: 'losses', name: 'Losses', color: SERIES[4], type: 'area' }]} />
         </Card>
       </div>
