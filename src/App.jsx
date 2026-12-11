@@ -4,6 +4,7 @@ import Layout from './components/Layout.jsx';
 import Overview from './pages/Overview.jsx';
 
 const NetworkTwin = lazy(() => import('./pages/NetworkTwin.jsx'));
+const Scenarios = lazy(() => import('./pages/Scenarios.jsx'));
 const Energy = lazy(() => import('./pages/Energy.jsx'));
 const Plants = lazy(() => import('./pages/Plants.jsx'));
 const Stations = lazy(() => import('./pages/Stations.jsx'));
@@ -28,6 +29,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Overview />} />
         <Route path="network" element={page(NetworkTwin)} />
+        <Route path="scenarios" element={page(Scenarios)} />
         <Route path="plants" element={page(Plants)} />
         <Route path="stations" element={page(Stations)} />
         <Route path="reservoirs" element={page(Reservoirs)} />

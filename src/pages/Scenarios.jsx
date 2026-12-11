@@ -1,0 +1,293 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FlaskConical, Play, Radio, RotateCcw, Layers, ClipboardList, Lightbulb, Loader2, X } from 'lucide-react';
+import { useSim } from '../sim/SimulationContext.jsx';
+import { PRESETS, KIND_LABEL, defaultParams, applyStack } from '../sim/scenarios.js';
+import { Card, PageIntro, Status, IconTile } from '../components/ui.jsx';
+import { TimeChart } from '../components/charts.jsx';
+import GeoMap from '../components/network/GeoMap.jsx';
+import { fmtDateTime } from '../sim/time.js';
+import { f0, f1, f2, f3, compact, tzs } from '../utils/format.js';
+
+const METRICS = [
+  { key: 'kwhPerM3', label: 'Energy per m³ delivered', unit: 'kWh/m³', fmt: f3, better: 'lower' },
+  { key: 'energy', label: 'Energy used', unit: 'kWh', fmt: f0, better: 'lower' },
+  { key: 'cost', label: 'Energy cost (assumed tariff)', unit: '', fmt: tzs, better: 'lower' },
+  { key: 'delivered', label: 'Water delivered to customers', unit: 'm³', fmt: f0, better: 'higher' },
+  { key: 'unserved', label: 'Unserved demand', unit: 'm³', fmt: f0, better: 'lower' },
+  { key: 'lost', label: 'Water lost (leakage + bursts)', unit: 'm³', fmt: f0, better: 'lower' },
+  { key: 'nrwPct', label: 'Non-revenue water', unit: '%', fmt: f1, better: 'lower' },
+  { key: 'minPressure', label: 'Lowest DMA pressure', unit: 'm', fmt: f1, better: 'higher' },
+  { key: 'lowPressureHours', label: 'Hours with a DMA below 10 m', unit: 'h', fmt: f1, better: 'lower' },
+  { key: 'minStorage', label: 'Lowest network storage', unit: '%', fmt: f0, better: 'higher' },
+  { key: 'peakKw', label: 'Peak electrical load', unit: 'kW', fmt: f0, better: 'lower' },
+  { key: 'critical', label: 'Critical alarms raised', unit: '', fmt: f0, better: 'lower' },
+];
+
+function verdict(m, b, s) {
+  const diff = s - b;
+  const rel = b !== 0 ? diff / Math.abs(b) : diff === 0 ? 0 : 1;
+  if (Math.abs(rel) < 0.005 && Math.abs(diff) < 0.05) return ['neutral', 'No change'];
+  const good = m.better === 'lower' ? diff < 0 : diff > 0;
+  return good ? ['good', 'Better'] : Math.abs(rel) > 0.1 || m.key === 'unserved' || m.key === 'critical' ? ['crit', 'Worse'] : ['warn', 'Worse'];
+}
+
+function deltaText(m, b, s) {
+  const diff = s - b;
+  if (m.key === 'cost') return `${diff >= 0 ? '+' : '−'}${tzs(Math.abs(diff))}`;
+  const pct = b !== 0 ? ` (${diff >= 0 ? '+' : '−'}${Math.abs((diff / b) * 100).toFixed(1)} %)` : '';
+  return `${diff >= 0 ? '+' : '−'}${m.fmt(Math.abs(diff))}${m.unit ? ` ${m.unit}` : ''}${['nrwPct', 'minStorage', 'minPressure', 'lowPressureHours', 'critical'].includes(m.key) ? '' : pct}`;
+}
+
+function findings(r) {
+  const b = r.baseline;
+  const s = r.scenario;
+  const out = [];
+  if (s.unserved > 1) out.push(`About ${compact(s.unserved)} m³ of customer demand goes unserved over ${s.hours} h, with a district below 10 m pressure for ${f1(s.lowPressureHours)} h.`);
+  else out.push(`All customer demand is met throughout the ${s.hours} h run.`);
+  const dk = s.kwhPerM3 - b.kwhPerM3;
+  if (Math.abs(dk) > 0.003) out.push(`Energy intensity ${dk < 0 ? 'falls' : 'rises'} from ${f3(b.kwhPerM3)} to ${f3(s.kwhPerM3)} kWh/m³ (${dk < 0 ? '−' : '+'}${Math.abs((dk / b.kwhPerM3) * 100).toFixed(1)} %).`);
+  const dc = s.cost - b.cost;
+  if (Math.abs(dc) > 1000) out.push(`Energy cost ${dc < 0 ? 'saves' : 'adds'} ${tzs(Math.abs(dc))} over the period (${tzs(Math.abs(dc) * (24 / s.hours) * 365)} a year at this rate).`);
+  const dl = s.lost - b.lost;
+  if (Math.abs(dl) > 50) out.push(`Water lost ${dl < 0 ? 'drops' : 'increases'} by ${compact(Math.abs(dl))} m³.`);
+  if (s.minStorage < b.minStorage - 5) out.push(`Network storage bottoms out at ${f0(s.minStorage)} % against ${f0(b.minStorage)} % in the baseline.`);
+  if (s.leaksDetected > 0) out.push(`The leak detectors flagged ${s.leaksDetected} incident${s.leaksDetected > 1 ? 's' : ''} during the run.`);
+  return out;
+}
+
+function ParamControl({ p, value, onChange }) {
+  if (p.type === 'select')
+    return (
+      <label className="field">
+        {p.label}
+        <select value={value} onChange={(e) => onChange(e.target.value)}>
+          {p.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      </label>
+    );
+  if (p.type === 'toggle')
+    return (
+      <label className="row small" style={{ gap: 8 }}>
+        <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+        {p.label}
+      </label>
+    );
+  return (
+    <label className="field">
+      <span className="row" style={{ justifyContent: 'space-between' }}>
+        <span>{p.label}</span>
+        <span className="mono" style={{ color: 'var(--text)' }}>{value} {p.unit}</span>
+      </span>
+      <input type="range" min={p.min} max={p.max} step={p.step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
+export default function Scenarios() {
+  const { sim, actions } = useSim();
+  const [stack, setStack] = useState([{ id: 'pump-failure', params: defaultParams(PRESETS[0]) }]);
+  const [hours, setHours] = useState(48);
+  const [result, setResult] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState(null);
+  const worker = useRef(null);
+  const reqId = useRef(0);
+  const resultsRef = useRef(null);
+
+  useEffect(() => {
+    worker.current = new Worker(new URL('../sim/whatif.worker.js', import.meta.url), { type: 'module' });
+    worker.current.onmessage = (e) => {
+      if (e.data.id !== reqId.current) return;
+      setRunning(false);
+      if (e.data.error) setError(e.data.error);
+      else {
+        setResult(e.data.result);
+        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      }
+    };
+    return () => worker.current?.terminate();
+  }, []);
+
+  const toggle = (preset) => {
+    setStack((st) => (st.some((x) => x.id === preset.id) ? st.filter((x) => x.id !== preset.id) : [...st, { id: preset.id, params: defaultParams(preset) }]));
+  };
+  const setParam = (id, key, v) => setStack((st) => st.map((x) => (x.id === id ? { ...x, params: { ...x.params, [key]: v } } : x)));
+
+  const run = () => {
+    if (!stack.length) return;
+    setRunning(true);
+    setError(null);
+    reqId.current += 1;
+    worker.current.postMessage({ id: reqId.current, stack, hours, start: sim.time, seed: 4242 });
+  };
+
+  const applyLive = () => {
+    actions.resetScenario();
+    actions.applyStack((api) => applyStack(api, stack, api.state.time));
+  };
+
+  const liveLabel = sim.scenario.label;
+  const chartData = result?.merged ?? [];
+  const grouped = useMemo(() => ['risk', 'demand', 'improve', 'cost'].map((k) => ({ k, items: PRESETS.filter((p) => p.kind === k) })), []);
+
+  return (
+    <>
+      <PageIntro title="Scenario lab" icon={FlaskConical}>
+        Stress-test the network and evaluate improvements. Pick one or more scenarios, tune them, then run a what-if that
+        simulates the next 24 or 48 hours twice from the current state (baseline and scenario) and compares the outcome.
+        Or apply the scenario to the live twin and watch the map, storage and alarms react in real time.
+      </PageIntro>
+
+      {liveLabel && (
+        <div className="scenario-banner">
+          <Radio />
+          <span>
+            Live twin is running scenario: <strong>{liveLabel}</strong>
+          </span>
+          <button className="btn sm" onClick={actions.resetScenario}><RotateCcw /> Reset to normal</button>
+        </div>
+      )}
+
+      <div className="grid g-main-side">
+        <div className="col" style={{ gap: 18 }}>
+          {grouped.map(({ k, items }) => (
+            <div key={k}>
+              <div className="nav-section" style={{ padding: '0 0 8px' }}>{{ risk: 'Incidents & failures', demand: 'Demand', improve: 'Improvements', cost: 'Cost' }[k]}</div>
+              <div className="scenario-grid">
+                {items.map((p) => {
+                  const on = stack.some((x) => x.id === p.id);
+                  const [kind, label] = KIND_LABEL[p.kind];
+                  return (
+                    <button key={p.id} className={`card scenario-card ${on ? 'selected' : ''}`} onClick={() => toggle(p)} aria-pressed={on}>
+                      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <IconTile icon={p.icon} tone={p.kind === 'risk' ? 'crit' : p.kind === 'improve' ? 'good' : p.kind === 'cost' ? 'energy' : 'warn'} size={34} />
+                        <Status kind={kind}>{label}</Status>
+                      </div>
+                      <strong style={{ marginTop: 10, display: 'block' }}>{p.title}</strong>
+                      <span className="small muted">{p.summary}</span>
+                      <span className={`scenario-check ${on ? 'on' : ''}`}>{on ? 'Selected' : 'Add to scenario'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <Card icon={Layers} title="Scenario stack" sub={stack.length ? `${stack.length} selected · combined in order` : 'Select scenarios on the left'} className="sticky-card">
+          {stack.length === 0 && <div className="empty">Nothing selected yet.</div>}
+          <div className="col" style={{ gap: 14 }}>
+            {stack.map((s) => {
+              const p = PRESETS.find((x) => x.id === s.id);
+              return (
+                <div key={s.id} className="stack-item">
+                  <div className="row" style={{ justifyContent: 'space-between' }}>
+                    <strong className="cell-icon small"><IconTile icon={p.icon} size={24} />{p.title}</strong>
+                    <button className="btn icon ghost sm" onClick={() => toggle(p)} aria-label={`Remove ${p.title}`}><X /></button>
+                  </div>
+                  <div className="col" style={{ gap: 10, marginTop: 8 }}>
+                    {p.params.map((pp) => (
+                      <ParamControl key={pp.key} p={pp} value={s.params[pp.key]} onChange={(v) => setParam(s.id, pp.key, v)} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="col" style={{ gap: 10, marginTop: 16 }}>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <span className="small muted">What-if horizon</span>
+              <div className="seg">
+                {[24, 48].map((h) => <button key={h} className={hours === h ? 'on' : ''} onClick={() => setHours(h)}>{h} h</button>)}
+              </div>
+            </div>
+            <button className="btn primary" disabled={!stack.length || running} onClick={run}>
+              {running ? <Loader2 className="spin" /> : <Play />} {running ? 'Simulating…' : `Run what-if (${hours} h)`}
+            </button>
+            <button className="btn" disabled={!stack.length} onClick={applyLive}><Radio /> Apply to live twin</button>
+            <button className="btn ghost" onClick={actions.resetScenario}><RotateCcw /> Reset live twin</button>
+            {error && <div className="small" style={{ color: '#ff9a9a' }}>{error}</div>}
+          </div>
+        </Card>
+      </div>
+
+      {running && !result && (
+        <div className="skeleton-page"><div className="sk sk-big" /></div>
+      )}
+
+      {result && (
+        <div ref={resultsRef} className={`col results ${running ? 'stale' : ''}`} style={{ gap: 18 }}>
+          <PageIntro title="What-if results" icon={ClipboardList}>
+            {result.label} vs baseline · {result.baseline.hours} h from {fmtDateTime(result.baseline.history[0]?.t)} · same starting state and random seed, random bursts and pump trips disabled.
+          </PageIntro>
+
+          <div className="grid g-main-side">
+            <Card title="Outcome comparison" flush>
+              <div className="table-wrap">
+                <table className="t">
+                  <thead>
+                    <tr><th>Metric</th><th className="num">Baseline</th><th className="num">Scenario</th><th className="num">Change</th><th>Effect</th></tr>
+                  </thead>
+                  <tbody>
+                    {METRICS.map((m) => {
+                      const b = result.baseline[m.key];
+                      const s = result.scenario[m.key];
+                      const [k, label] = verdict(m, b, s);
+                      return (
+                        <tr key={m.key}>
+                          <td>{m.label}</td>
+                          <td className="num">{m.fmt(b)}{m.unit && m.key !== 'cost' ? ` ${m.unit}` : ''}</td>
+                          <td className="num"><strong>{m.fmt(s)}{m.unit && m.key !== 'cost' ? ` ${m.unit}` : ''}</strong></td>
+                          <td className="num">{deltaText(m, b, s)}</td>
+                          <td><Status kind={k}>{label}</Status></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card icon={Lightbulb} tone="warn" title="Key findings">
+              <ul className="findings">
+                {findings(result).map((f, i) => <li key={i}>{f}</li>)}
+              </ul>
+              <button className="btn" style={{ marginTop: 12 }} onClick={applyLive}><Radio /> Apply this scenario to the live twin</button>
+            </Card>
+          </div>
+
+          <div className="grid g2">
+            <Card icon="reservoir" title="Network storage" sub="% of total service storage">
+              <TimeChart data={chartData} unit="%" height={230} yDomain={[0, 100]} series={[
+                { key: 'bStorage', name: 'Baseline', color: 'var(--s1)', type: 'line', dashed: true },
+                { key: 'sStorage', name: 'Scenario', color: 'var(--s2)', type: 'line' },
+              ]} />
+            </Card>
+            <Card icon="sensor" title="Lowest DMA pressure" sub="Worst critical-point pressure across all districts, m">
+              <TimeChart data={chartData} unit="m" digits={1} height={230} refLines={[{ y: 10, label: 'Min service 10 m', color: 'rgba(251,179,21,0.7)' }]} series={[
+                { key: 'bMinP', name: 'Baseline', color: 'var(--s1)', type: 'line', dashed: true },
+                { key: 'sMinP', name: 'Scenario', color: 'var(--s2)', type: 'line' },
+              ]} />
+            </Card>
+            <Card icon="zone" title="Water delivered to customers" sub="m³/h · shaded area is unserved demand in the scenario">
+              <TimeChart data={chartData} unit="m³/h" height={230} series={[
+                { key: 'bCons', name: 'Baseline', color: 'var(--s1)', type: 'line', dashed: true },
+                { key: 'sCons', name: 'Scenario', color: 'var(--s2)', type: 'line' },
+                { key: 'sUnserved', name: 'Unserved (scenario)', color: 'var(--s5)', type: 'area' },
+              ]} />
+            </Card>
+            <Card icon="energy" tone="energy" title="Electrical load" sub="Total kW: pumping, treatment and intake">
+              <TimeChart data={chartData} unit="kW" height={230} series={[
+                { key: 'bKw', name: 'Baseline', color: 'var(--s1)', type: 'line', dashed: true },
+                { key: 'sKw', name: 'Scenario', color: 'var(--s7)', type: 'line' },
+              ]} />
+            </Card>
+          </div>
+        </div>
+      )}
+
+      <Card icon="pipe" title="Live twin" sub={liveLabel ? `Running: ${liveLabel}` : 'Normal operation · apply a scenario to see the network react'}>
+        <GeoMap sim={sim} layers={{ flow: true, labels: true, pressure: true }} height={460} />
+      </Card>
+    </>
+  );
+}

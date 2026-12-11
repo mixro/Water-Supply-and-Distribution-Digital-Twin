@@ -54,6 +54,9 @@ export function SimulationProvider({ children }) {
       acknowledge: act(sim.acknowledge),
       acknowledgeAll: act(sim.acknowledgeAll),
       stepHour: act(() => sim.advance(60)),
+      setOutage: act(sim.setOutage),
+      resetScenario: act(sim.resetScenario),
+      applyStack: act((fn) => fn(sim)),
     };
   }, [act]);
 

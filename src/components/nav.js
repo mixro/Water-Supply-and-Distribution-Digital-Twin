@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { LayoutDashboard, Map as MapIcon, Activity, Zap, TrendingUp, Bell, Info } from 'lucide-react';
+import { LayoutDashboard, Map as MapIcon, Activity, Zap, TrendingUp, Bell, Info, FlaskConical } from 'lucide-react';
 import AssetIcon from './icons/AssetIcon.jsx';
 
 const asset = (name) => {
@@ -12,6 +12,7 @@ export const NAV = [
   { section: 'Operations' },
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/network', label: 'Network Twin', icon: MapIcon },
+  { to: '/scenarios', label: 'Scenario Lab', icon: FlaskConical, badge: 'scenario' },
   { section: 'Assets' },
   { to: '/plants', label: 'Treatment Plants', icon: asset('plant') },
   { to: '/stations', label: 'Pumping Stations', icon: asset('pump') },

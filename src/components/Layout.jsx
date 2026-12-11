@@ -22,6 +22,7 @@ export default function Layout() {
   const counts = {
     leaks: sim.leaks.filter((l) => l.status === 'detected').length,
     alarms: sim.alarms.filter((a) => !a.cleared && !a.acknowledged).length,
+    scenario: sim.scenario.label ? 1 : 0,
   };
 
   return (
@@ -42,7 +43,7 @@ export default function Layout() {
               <NavLink key={n.to} to={n.to} end={n.end}>
                 <n.icon />
                 {n.label}
-                {n.badge && counts[n.badge] > 0 && <span className="count-badge" style={{ marginLeft: 'auto' }}>{counts[n.badge]}</span>}
+                {n.badge && counts[n.badge] > 0 && <span className="count-badge" style={{ marginLeft: 'auto', ...(n.badge === 'scenario' ? { background: 'var(--warn)', color: '#1a1200' } : {}) }}>{n.badge === 'scenario' ? 'ON' : counts[n.badge]}</span>}
               </NavLink>
             ),
           )}
@@ -60,6 +61,11 @@ export default function Layout() {
           </button>
           <div className="page-title">{title}</div>
           <span className="sim-pill hide-sm">Simulated data</span>
+          {sim.scenario.label && (
+            <Link to="/scenarios" className="scenario-pill hide-sm" title={sim.scenario.label}>
+              Scenario: {sim.scenario.label}
+            </Link>
+          )}
           <div className="spacer" />
           <div className="seg hide-sm" role="group" aria-label="Simulation speed">
             {SPEEDS.map((s) => (

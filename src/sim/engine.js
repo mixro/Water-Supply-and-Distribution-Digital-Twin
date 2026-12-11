@@ -11,6 +11,8 @@
 //   8. energy intensity (kWh/m³) and cost accounting
 
 import { plants, stations, reservoirs, zones, pipelines, byId, reservoirArea, tariffAt } from './network.js';
+
+const tariff0 = (hour) => tariffAt(hour).rate;
 import { headloss, velocity, operatingPoint, pumpEfficiency, electricalPowerKw } from './hydraulics.js';
 import { mulberry32, gaussian, clamp } from './random.js';
 import { hourOf, dayKey, MIN, HOUR, DAY } from './time.js';
@@ -46,6 +48,12 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
       energyMode: 'level', // 'level' | 'tariff'
       autoLeaks: true,
       plantAvailability: Object.fromEntries(plants.map((p) => [p.id, 1])),
+      outages: {}, // stationId -> time until which the station has no power / is out of service
+      tariffMultiplier: 1,
+      leakFactor: 1, // scales background leakage (leakage-reduction programmes)
+      pressureCap: null, // DMA inlet PRV setting, m (pressure management)
+      etaBoost: 0, // pump efficiency gain from refurbishment / new impellers
+      label: null,
     },
     plants: {},
     stations: {},
@@ -94,7 +102,7 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
     state.plants[p.id] = { production: 0, rawTurbidity: q.raw, turbidity: 0.4, chlorine: 1.0, ph: q.ph, alumDose: 0, processKw: 0, intakeKw: 0 };
   }
   for (const z of zones) {
-    state.zones[z.id] = { consumption: 0, leakage: 0, burst: 0, inflow: 0, pressure: 35, meterFlow: 0, meterPressure: 35, expected: 0, residual: 0, residualMin: 0, deficit: false };
+    state.zones[z.id] = { consumption: 0, demand: 0, unserved: 0, requested: 0, leakage: 0, burst: 0, inflow: 0, pressure: 35, meterFlow: 0, meterPressure: 35, expected: 0, residual: 0, residualMin: 0, deficit: false };
   }
   for (const pl of pipelines) {
     state.pipelines[pl.id] = { flow: 0, velocity: 0, headloss: 0, upMeter: 0, downMeter: 0, imbalance: 0, imbalanceMin: 0 };
@@ -250,7 +258,7 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
     for (const s of stations) {
       const st = state.stations[s.id];
       for (const p of st.pumps) {
-        if (p.running && !p.fault && rand() < 0.0015 * dt) {
+        if (p.running && !p.fault && sc.autoFaults !== false && rand() < 0.0015 * dt) {
           p.fault = true;
           p.running = false;
           p.faultUntil = t + (2 + rand() * 6) * HOUR;
@@ -267,12 +275,23 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
 
     // 1–2. DMA demand, leakage and pressure
     const zoneOut = {};
+    // supply availability: an empty reservoir can only pass on what is pumped into it
+    const avail = {};
+    for (const r of reservoirs) {
+      const rs = state.reservoirs[r.id];
+      if (rs.level < 0.03 * r.maxLevel) {
+        const requested = zones.filter((z) => z.reservoir === r.id).reduce((a, z) => a + state.zones[z.id].requested, 0) + stations.filter((x) => x.from === r.id).reduce((a, x) => a + state.stations[x.id].flow, 0);
+        avail[r.id] = clamp(rs.inflow / Math.max(1, requested), 0, 1);
+      } else avail[r.id] = 1;
+    }
+    const lf = sc.leakFactor ?? 1;
     for (const z of zones) {
       const zs = state.zones[z.id];
       const r = byId[z.reservoir];
       const rs = state.reservoirs[r.id];
       const pipe = byId[z.pipeline];
-      const consumption = expectedConsumption(z, t, sc.demandFactor) * (1 + noise(0.015));
+      const demand = expectedConsumption(z, t, sc.demandFactor) * (1 + noise(0.015));
+      let consumption = demand;
       const bursts = activeLeakOn(z.id);
       const burstBase = bursts.reduce((s, l) => s + l.rate, 0);
       const headAvail = r.elevation + rs.level - z.elevation;
@@ -281,17 +300,25 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
       let burst = 0;
       for (let i = 0; i < 4; i++) {
         const pr = Math.max(P, 0) / P_REF;
-        leakage = z.baseDemand * z.backgroundLeak * Math.pow(pr, N1);
+        leakage = z.baseDemand * z.backgroundLeak * lf * Math.pow(pr, N1);
         burst = burstBase * Math.pow(pr, N_BURST);
         const Q = consumption + leakage + burst;
         P = Math.max(0, headAvail - headloss(Q, pipe.diameter, pipe.length, pipe.C) - burst * 0.004);
+        if (sc.pressureCap != null) P = Math.min(P, sc.pressureCap);
       }
-      let inflow = consumption + leakage + burst;
+      zs.requested = consumption + leakage + burst;
       let deficit = false;
-      if (rs.level < 0.03 * r.maxLevel) {
+      const f = avail[r.id];
+      if (f < 1) {
         deficit = true;
-        P = Math.min(P, 4);
+        consumption *= f;
+        leakage *= f;
+        burst *= f;
+        P = Math.min(P, 1 + 6 * f);
       }
+      const inflow = consumption + leakage + burst;
+      zs.demand = demand;
+      zs.unserved = demand - consumption;
       zs.consumption = consumption;
       zs.leakage = leakage;
       zs.burst = burst;
@@ -316,6 +343,17 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
       const st = state.stations[s.id];
       const dest = byId[s.to];
       schedule(s, st, dest, hour);
+      const outUntil = sc.outages?.[s.id];
+      const out = outUntil != null && t < outUntil;
+      if (out) {
+        for (const p of st.pumps) p.running = false;
+        raise(`outage:${s.id}`, 'critical', 'Power', s.id, `${s.short} out of service (power outage / station failure)`);
+      } else if (outUntil != null) {
+        clear(`outage:${s.id}`);
+        delete sc.outages[s.id];
+        log('pump', `${s.short} back in service`, s.id);
+      }
+      st.outage = out;
       const n = st.pumps.filter((p) => p.running).length;
       const pipe = byId[s.pipeline];
       const destLevel = state.reservoirs[dest.id].level;
@@ -335,7 +373,7 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
       if (s.from.startsWith('R-') && state.reservoirs[s.from].pct < 0.08) Q = 0;
       if (n === 0) Q = 0;
       const qPer = n ? Q / n : 0;
-      const eta = n && Q > 0 ? pumpEfficiency(qPer / st.speed, s.bepQ, s.etaMax) : 0;
+      const eta = n && Q > 0 ? Math.min(0.92, pumpEfficiency(qPer / st.speed, s.bepQ, s.etaMax) + (sc.etaBoost ?? 0)) : 0;
       const powerKw = Q > 0 ? electricalPowerKw(Q, H, eta) : 0;
       st.flow = Q;
       st.head = H;
@@ -442,8 +480,9 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
       let P = zs.pressure;
       let expectedQ = exp;
       for (let i = 0; i < 3; i++) {
-        expectedQ = exp + z.baseDemand * z.backgroundLeak * Math.pow(Math.max(P, 0) / P_REF, N1);
+        expectedQ = exp * avail[r.id] + z.baseDemand * z.backgroundLeak * lf * avail[r.id] * Math.pow(Math.max(P, 0) / P_REF, N1);
         P = Math.max(0, r.elevation + state.reservoirs[r.id].level - z.elevation - headloss(expectedQ, pipe.diameter, pipe.length, pipe.C));
+        if (sc.pressureCap != null) P = Math.min(P, sc.pressureCap);
       }
       zs.expected = expectedQ;
       zs.expectedPressure = P;
@@ -508,10 +547,15 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
     const production = plants.reduce((a, p) => a + state.plants[p.id].production, 0);
     const consumption = zones.reduce((a, z) => a + state.zones[z.id].consumption, 0);
     const supplied = zones.reduce((a, z) => a + state.zones[z.id].inflow, 0);
+    const unserved = zones.reduce((a, z) => a + state.zones[z.id].unserved, 0);
+    const minPressure = Math.min(...zones.map((z) => state.zones[z.id].pressure));
+    const rate = tariff0(hour) * (sc.tariffMultiplier ?? 1);
     const losses = zones.reduce((a, z) => a + state.zones[z.id].leakage + state.zones[z.id].burst, 0) + TRANSMISSION.reduce((a, id) => a + (state.pipelines[id].leak ?? 0), 0);
     const totalKw = pumpKw + processKw + intakeKw;
-    const tariff = tariffAt(hour);
+    const tariff = { ...tariffAt(hour), rate };
     state.totals = {
+      unserved,
+      minPressure,
       production,
       consumption,
       supplied,
@@ -535,7 +579,7 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
     const key = dayKey(t);
     if (!state.today || state.today.day !== key) {
       if (state.today) state.daily = [...state.daily, state.today].slice(-14);
-      state.today = { day: key, energyKwh: 0, pumpKwh: 0, delivered: 0, produced: 0, lost: 0, cost: 0, peakKwh: 0 };
+      state.today = { day: key, energyKwh: 0, pumpKwh: 0, delivered: 0, produced: 0, lost: 0, cost: 0, peakKwh: 0, unserved: 0 };
     }
     const td = state.today;
     td.energyKwh += totalKw * dt;
@@ -543,6 +587,7 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
     td.delivered += consumption * dt;
     td.produced += production * dt;
     td.lost += losses * dt;
+    td.unserved += unserved * dt;
     td.cost += totalKw * tariff.rate * dt;
     if (tariff.name === 'Peak') td.peakKwh += totalKw * dt;
     td.kwhPerM3 = td.delivered > 0 ? td.energyKwh / td.delivered : 0;
@@ -560,6 +605,9 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
         kwhPerM3: state.totals.kwhPerM3,
         nrwPct: state.totals.nrwPct,
         tariff: tariff.rate,
+        unserved,
+        minPressure,
+        storagePct: (state.totals.storage / state.totals.storageCap) * 100,
       };
       for (const z of zones) {
         sample[`${z.id}:q`] = state.zones[z.id].meterFlow;
@@ -618,6 +666,25 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
     setPlantAvailability(plantId, value) {
       state.scenario.plantAvailability = { ...state.scenario.plantAvailability, [plantId]: value };
       log('operator', `${byId[plantId].name} availability set to ${(value * 100).toFixed(0)} %`, plantId);
+    },
+    setOutage(stationId, untilTime) {
+      state.scenario.outages = { ...state.scenario.outages, [stationId]: untilTime };
+      log('operator', `${byId[stationId].name} taken out of service until ${new Date(untilTime).toISOString().slice(11, 16)} UTC`, stationId);
+    },
+    resetScenario() {
+      const sc = state.scenario;
+      sc.demandFactor = 1;
+      sc.energyMode = 'level';
+      sc.plantAvailability = Object.fromEntries(plants.map((p) => [p.id, 1]));
+      sc.outages = {};
+      sc.tariffMultiplier = 1;
+      sc.leakFactor = 1;
+      sc.pressureCap = null;
+      sc.etaBoost = 0;
+      sc.label = null;
+      for (const s of stations) for (const p of state.stations[s.id].pumps) p.mode = 'auto';
+      for (const a of state.alarms) if (a.key.startsWith('outage:') && !a.cleared) clear(a.key);
+      log('operator', 'Scenario reset: network returned to normal operating conditions');
     },
     acknowledge(alarmId) {
       const a = state.alarms.find((x) => x.id === alarmId);
