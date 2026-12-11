@@ -8,6 +8,10 @@ import Plants from './pages/Plants.jsx';
 import Stations from './pages/Stations.jsx';
 import Reservoirs from './pages/Reservoirs.jsx';
 import Pipelines from './pages/Pipelines.jsx';
+import Monitoring from './pages/Monitoring.jsx';
+import Leakage from './pages/Leakage.jsx';
+import Forecast from './pages/Forecast.jsx';
+import Alarms from './pages/Alarms.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -20,11 +24,11 @@ export default function App() {
         <Route path="stations" element={<Stations />} />
         <Route path="reservoirs" element={<Reservoirs />} />
         <Route path="pipelines" element={<Pipelines />} />
-        <Route path="monitoring" element={<Placeholder title="Pressure & Flow" />} />
+        <Route path="monitoring" element={<Monitoring />} />
         <Route path="energy" element={<Energy />} />
-        <Route path="leakage" element={<Placeholder title="Leakage Detection" />} />
-        <Route path="forecast" element={<Placeholder title="Demand Forecast" />} />
-        <Route path="alarms" element={<Placeholder title="Alarms & Events" />} />
+        <Route path="leakage" element={<Leakage />} />
+        <Route path="forecast" element={<Forecast />} />
+        <Route path="alarms" element={<Alarms />} />
         <Route path="about" element={<Placeholder title="About" />} />
         <Route path="*" element={<NotFound />} />
       </Route>
