@@ -563,6 +563,7 @@ export function createSimulation({ seed = 20261211, start = Date.now() } = {}) {
       };
       for (const z of zones) {
         sample[`${z.id}:q`] = state.zones[z.id].meterFlow;
+        sample[`${z.id}:c`] = state.zones[z.id].consumption;
         sample[`${z.id}:p`] = state.zones[z.id].meterPressure;
         sample[`${z.id}:e`] = state.zones[z.id].expected;
         sample[`${z.id}:ep`] = state.zones[z.id].expectedPressure;

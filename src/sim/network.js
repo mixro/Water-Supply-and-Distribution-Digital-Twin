@@ -54,8 +54,8 @@ export const plants = [
     intakeKwhPerM3: 0.06,
     station: 'PS-MT',
     source: 'Kizinga River',
-    x: 660,
-    y: 560,
+    x: 650,
+    y: 500,
   },
   {
     id: 'WTP-KB',
@@ -69,8 +69,8 @@ export const plants = [
     intakeKwhPerM3: 0.0, // borehole lift is counted in the station itself
     station: 'PS-KB',
     source: 'Deep aquifer boreholes',
-    x: 600,
-    y: 625,
+    x: 560,
+    y: 590,
   },
 ];
 
@@ -149,8 +149,8 @@ export const stations = [
     etaMax: 0.74,
     motorKw: 160,
     vsd: false,
-    x: 720,
-    y: 560,
+    x: 715,
+    y: 500,
   },
   {
     id: 'PS-KB',
@@ -169,8 +169,8 @@ export const stations = [
     motorKw: 200,
     vsd: true,
     boreholeLift: 70, // average dynamic water level below ground, m
-    x: 680,
-    y: 625,
+    x: 640,
+    y: 590,
   },
 ];
 
@@ -221,7 +221,7 @@ export const reservoirs = [
     initialLevel: 0.6,
     construction: 'Reinforced concrete',
     x: 800,
-    y: 500,
+    y: 470,
   },
   {
     id: 'R-KGB',
@@ -232,8 +232,8 @@ export const reservoirs = [
     elevation: 50,
     initialLevel: 0.65,
     construction: 'Steel, sectional',
-    x: 860,
-    y: 610,
+    x: 800,
+    y: 585,
   },
 ];
 
@@ -302,8 +302,8 @@ export const zones = [
     baseDemand: 640,
     backgroundLeak: 0.26,
     elevation: 12,
-    x: 900,
-    y: 455,
+    x: 880,
+    y: 430,
   },
   {
     id: 'Z-KGB',
@@ -315,8 +315,8 @@ export const zones = [
     baseDemand: 860,
     backgroundLeak: 0.16,
     elevation: 8,
-    x: 945,
-    y: 580,
+    x: 930,
+    y: 560,
   },
 ];
 
@@ -325,14 +325,14 @@ export const pipelines = [
   { id: 'PL-01', name: 'Ruvu Chini Trunk Main', role: 'Transmission', from: 'PS-RC', to: 'R-UNI', diameter: 1800, length: 56, material: 'Steel (cement-lined)', year: 2016, C: 125, path: [[150, 120], [300, 150], [430, 200], [560, 250]] },
   { id: 'PL-02', name: 'Ruvu Juu Transmission Main', role: 'Transmission', from: 'PS-RJ', to: 'R-KIM', diameter: 1400, length: 60, material: 'Ductile iron', year: 2015, C: 120, path: [[150, 400], [260, 420], [340, 395], [410, 400]] },
   { id: 'PL-03', name: 'Kimara–Mbezi Rising Main', role: 'Rising main', from: 'PS-KM', to: 'R-MBZ', diameter: 700, length: 12, material: 'Ductile iron', year: 2012, C: 115, path: [[470, 320], [480, 230], [520, 120]] },
-  { id: 'PL-04', name: 'Mtoni Rising Main', role: 'Rising main', from: 'PS-MT', to: 'R-MTN', diameter: 500, length: 4, material: 'Cast iron', year: 1975, C: 95, path: [[720, 560], [770, 530], [800, 500]] },
-  { id: 'PL-05', name: 'Kimbiji–Kigamboni Main', role: 'Transmission', from: 'PS-KB', to: 'R-KGB', diameter: 600, length: 14, material: 'HDPE PE100', year: 2020, C: 140, path: [[680, 625], [780, 630], [860, 610]] },
+  { id: 'PL-04', name: 'Mtoni Rising Main', role: 'Rising main', from: 'PS-MT', to: 'R-MTN', diameter: 500, length: 4, material: 'Cast iron', year: 1975, C: 95, path: [[715, 500], [760, 480], [800, 470]] },
+  { id: 'PL-05', name: 'Kimbiji–Kigamboni Main', role: 'Transmission', from: 'PS-KB', to: 'R-KGB', diameter: 600, length: 14, material: 'HDPE PE100', year: 2020, C: 140, path: [[640, 590], [720, 600], [800, 585]] },
   { id: 'PL-06', name: 'Kinondoni Feeder', role: 'Distribution', from: 'R-UNI', to: 'Z-KIN', diameter: 1000, length: 8, material: 'Ductile iron', year: 2008, C: 115, path: [[560, 250], [650, 215], [735, 200]] },
   { id: 'PL-07', name: 'Ilala–City Feeder', role: 'Distribution', from: 'R-UNI', to: 'Z-ILA', diameter: 1200, length: 12, material: 'Steel', year: 1998, C: 105, path: [[560, 250], [680, 300], [800, 360]] },
   { id: 'PL-08', name: 'Ubungo Feeder', role: 'Distribution', from: 'R-KIM', to: 'Z-UBG', diameter: 1000, length: 9, material: 'Ductile iron', year: 2010, C: 115, path: [[410, 400], [480, 450], [560, 470]] },
   { id: 'PL-09', name: 'Mbezi–Tegeta Feeder', role: 'Distribution', from: 'R-MBZ', to: 'Z-MBZ', diameter: 600, length: 10, material: 'uPVC', year: 2014, C: 135, path: [[520, 120], [620, 85], [720, 80]] },
-  { id: 'PL-10', name: 'Temeke Feeder', role: 'Distribution', from: 'R-MTN', to: 'Z-TEM', diameter: 500, length: 6, material: 'Asbestos cement', year: 1972, C: 100, path: [[800, 500], [850, 470], [900, 455]] },
-  { id: 'PL-11', name: 'Kigamboni Feeder', role: 'Distribution', from: 'R-KGB', to: 'Z-KGB', diameter: 600, length: 7, material: 'HDPE PE100', year: 2020, C: 140, path: [[860, 610], [905, 600], [945, 580]] },
+  { id: 'PL-10', name: 'Temeke Feeder', role: 'Distribution', from: 'R-MTN', to: 'Z-TEM', diameter: 500, length: 6, material: 'Asbestos cement', year: 1972, C: 100, path: [[800, 470], [840, 445], [880, 430]] },
+  { id: 'PL-11', name: 'Kigamboni Feeder', role: 'Distribution', from: 'R-KGB', to: 'Z-KGB', diameter: 600, length: 7, material: 'HDPE PE100', year: 2020, C: 140, path: [[800, 585], [870, 580], [930, 560]] },
   { id: 'PL-12', name: 'Kimara Booster Suction', role: 'Suction', from: 'R-KIM', to: 'PS-KM', diameter: 800, length: 0.6, material: 'Steel', year: 2012, C: 120, path: [[410, 400], [440, 360], [470, 320]] },
 ];
 

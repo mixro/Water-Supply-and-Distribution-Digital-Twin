@@ -1,0 +1,45 @@
+.netmap { width: 100%; display: block; border-radius: 10px; user-select: none; }
+.netmap .map-label { font-size: 11px; letter-spacing: 0.3em; fill: #2f6a96; font-weight: 600; text-anchor: middle; }
+.netmap .map-label.river { font-size: 9px; fill: #2b5d85; }
+
+.netmap .pipe { cursor: pointer; }
+.netmap .pipe-hit { fill: none; stroke: transparent; }
+.netmap .pipe-shell { fill: none; stroke: #050c16; stroke-linecap: round; }
+.netmap .pipe-core { fill: none; stroke-linecap: round; transition: stroke 0.6s; }
+.netmap .pipe-flow { fill: none; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(34, 211, 238, 0.7)); transition: opacity 0.6s; }
+.netmap .drop { fill: #e0fbff; filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.95)); pointer-events: none; }
+.netmap .pipe:hover .pipe-shell, .netmap .pipe.selected .pipe-shell { stroke: #fbb315; }
+
+.netmap .asset { cursor: pointer; }
+.netmap .node-bg { fill: #102238; stroke: #2a4670; stroke-width: 1.5; }
+.netmap .asset:hover .node-bg, .netmap .asset.selected .node-bg { stroke: #fbb315; stroke-width: 2; }
+.netmap .node-name { font-size: 11.5px; font-weight: 600; fill: #e4edf8; text-anchor: middle; paint-order: stroke; stroke: #0a1626; stroke-width: 3px; }
+.netmap .node-val { font-size: 10.5px; fill: #8fd3fb; text-anchor: middle; font-family: var(--mono); paint-order: stroke; stroke: #0a1626; stroke-width: 3px; }
+
+.netmap .plant-basin { fill: #0a1a2c; stroke: #3c6a9c; stroke-width: 1; }
+.netmap .plant-water { fill: #1ea7d8; opacity: 0.85; transition: all 0.6s; }
+.netmap .plant-roof { stroke: #5b84b4; stroke-width: 2; stroke-linecap: round; }
+
+.netmap .tank-water { fill: #1ea7d8; opacity: 0.9; }
+.netmap .tank-shell { fill: none; stroke: #6aa6d8; stroke-width: 1.5; }
+.netmap .wave { animation: wave 2.6s linear infinite; }
+@keyframes wave { from { transform: translateX(-34px); } to { transform: translateX(0); } }
+
+.netmap .impeller path { fill: #22d3ee; }
+.netmap .station.off .impeller path { fill: #4d6587; }
+.netmap .impeller { animation: spin 1.6s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.netmap .hub { fill: #e4edf8; }
+.netmap .fault-dot { fill: var(--crit); stroke: #0a1626; stroke-width: 2; }
+
+.netmap .houses path { fill: #2d4a70; stroke: #8fb4dd; stroke-width: 1; }
+
+.netmap .leak { cursor: pointer; }
+.netmap .leak-ring { fill: none; stroke: #dc3c3d; stroke-width: 2.5; animation: ripple 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.netmap .leak-ring.r2 { animation-delay: 0.9s; }
+.netmap .leak.repairing .leak-ring { stroke: #fbb315; }
+.netmap .leak.ghost .leak-ring { stroke: #f18a59; stroke-dasharray: 3 3; }
+.netmap .leak-drop { fill: #dc3c3d; stroke: #fff; stroke-width: 1; }
+.netmap .leak.repairing .leak-drop { fill: #fbb315; }
+.netmap .leak.ghost .leak-drop { fill: #f18a59; }
+@keyframes ripple { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
