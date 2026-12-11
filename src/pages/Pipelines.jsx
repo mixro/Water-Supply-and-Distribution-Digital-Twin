@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAssetParam, useScrollToDetail, AssetBar, MapLink } from '../components/assetLinks.jsx';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { pipelines, byId } from '../sim/network.js';
 import { Card, PageIntro, Status } from '../components/ui.jsx';
@@ -74,7 +74,8 @@ function RiskMatrix({ rows, selected, onSelect }) {
 
 export default function Pipelines() {
   const { sim } = useSim();
-  const [selected, setSelected] = useState('PL-01');
+  const [selected, setSelected, raw] = useAssetParam(pipelines, 'PL-01');
+  useScrollToDetail(raw);
   const rows = pipelines.map((p) => ({ p, r: pipeRisk(sim, p) })).sort((a, b) => b.r.score - a.r.score);
   const totalKm = pipelines.reduce((a, p) => a + p.length, 0);
   const sel = byId[selected];
@@ -121,12 +122,12 @@ export default function Pipelines() {
         </div>
       </Card>
 
-      <div className="grid g3">
+      <div id="asset-detail" className="grid g3">
         <Card icon={ShieldAlert} tone="warn" title="Risk matrix" sub="Likelihood × consequence (1–5 each). Click a dot.">
           <RiskMatrix rows={rows} selected={selected} onSelect={setSelected} />
         </Card>
         <Card icon="pipe" title="Selected main">
-          <Inspector id={selected} />
+          <Inspector id={selected} links="map" />
         </Card>
         <Card icon={Activity} title="Flow" sub={`${sel.name}, m³/h`}>
           <TimeChart

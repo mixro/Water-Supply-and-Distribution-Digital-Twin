@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom';
+import { useScrollToDetail, MapLink } from '../components/assetLinks.jsx';
 import { useId } from 'react';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { reservoirs, stations, zones, byId } from '../sim/network.js';
@@ -43,6 +45,9 @@ function Tank({ pct, inflow, outflow }) {
 
 export default function Reservoirs() {
   const { sim } = useSim();
+  const [params] = useSearchParams();
+  const focus = params.get('asset');
+  useScrollToDetail(focus);
   return (
     <>
       <PageIntro title="Reservoirs & storage tanks" icon="reservoir">
@@ -58,7 +63,7 @@ export default function Reservoirs() {
           const fedBy = stations.filter((s) => s.to === r.id).map((s) => s.short);
           const retention = rs.outflow > 0 ? rs.volume / rs.outflow : null;
           return (
-            <Card key={r.id} icon="reservoir" title={r.name} sub={r.construction} right={<Status kind={kind}>{label}</Status>}>
+            <Card key={r.id} id={`asset-${r.id}`} className={focus === r.id ? 'asset-focused' : ''} icon="reservoir" title={r.name} sub={r.construction} right={<Status kind={kind}>{label}</Status>}>
               <div className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
                 <Tank pct={rs.pct} inflow={rs.inflow} outflow={rs.outflow} />
                 <table className="t" style={{ fontSize: 12.5 }}>
@@ -76,6 +81,7 @@ export default function Reservoirs() {
               <div className="tiny muted" style={{ marginTop: 8 }}>
                 Fed by {fedBy.join(', ') || '–'} · supplies {feeds.join(', ')} · TWL {f0(r.elevation + r.maxLevel)} m a.s.l.
               </div>
+              <div className="row" style={{ marginTop: 10 }}><MapLink id={r.id} /></div>
             </Card>
           );
         })}

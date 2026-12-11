@@ -73,9 +73,9 @@ export function LiveValue({ text }) {
   );
 }
 
-export function Card({ title, sub, right, children, flush, className = '', style, icon, tone }) {
+export function Card({ title, sub, right, children, flush, className = "", style, icon, tone, id }) {
   return (
-    <section className={`card ${className}`} style={style}>
+    <section id={id} className={`card ${className}`} style={style}>
       {(title || right) && (
         <div className="card-h">
           {icon && <IconTile icon={icon} tone={tone} size={30} />}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAssetParam, useScrollToDetail, AssetBar, MapLink } from '../components/assetLinks.jsx';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { plants, byId } from '../sim/network.js';
 import { Card, PageIntro, Status, Meter, Tabs } from '../components/ui.jsx';
@@ -35,7 +35,8 @@ function ProcessTrain({ steps, active }) {
 
 export default function Plants() {
   const { sim, actions } = useSim();
-  const [id, setId] = useState(plants[0].id);
+  const [id, setId, raw] = useAssetParam(plants, plants[0].id);
+  useScrollToDetail(raw);
   const p = byId[id];
   const ps = sim.plants[id];
   const avail = sim.scenario.plantAvailability[id];
@@ -73,7 +74,7 @@ export default function Plants() {
         Combined output {f0(total)} m³/h of {f0(capacity)} m³/h installed ({f0((total / capacity) * 100)} %).
       </div>
 
-      <Tabs tabs={plants.map((x) => ({ id: x.id, label: x.short }))} value={id} onChange={setId} />
+      <AssetBar id={id} tabs={plants.map((x) => ({ id: x.id, label: x.short }))} onChange={setId} TabsComponent={Tabs} />
 
       <div className="grid g-main-side">
         <Card icon={Workflow} title={`${p.name} · process train`} sub={`${p.type} · commissioned ${p.commissioned}`}>

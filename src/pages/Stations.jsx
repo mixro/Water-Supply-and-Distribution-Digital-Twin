@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useAssetParam, useScrollToDetail, AssetBar, MapLink } from '../components/assetLinks.jsx';
 import { ResponsiveContainer, ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceDot } from 'recharts';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { stations, byId } from '../sim/network.js';
@@ -91,7 +92,8 @@ function EfficiencyCurve({ sim, s }) {
 
 export default function Stations() {
   const { sim, actions } = useSim();
-  const [id, setId] = useState(stations[0].id);
+  const [id, setId, raw] = useAssetParam(stations, stations[0].id);
+  useScrollToDetail(raw);
   const s = byId[id];
   const st = sim.stations[id];
 
@@ -131,7 +133,7 @@ export default function Stations() {
         </div>
       </Card>
 
-      <Tabs tabs={stations.map((x) => ({ id: x.id, label: x.short }))} value={id} onChange={setId} />
+      <AssetBar id={id} tabs={stations.map((x) => ({ id: x.id, label: x.short }))} onChange={setId} TabsComponent={Tabs} />
 
       <div className="grid g2">
         <Card icon={LineChart} title="Pump and system curves" sub={`${s.name} · ${s.pumpCount} × ${s.motorKw} kW pumps, ${s.dutyPumps} duty`}>

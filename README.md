@@ -28,6 +28,9 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 
 ## Look and feel
 
+- Map and pages are linked both ways: clicking any plant, station, reservoir, district or pipe on the map shows its
+  description with an "Open … page" button that lands on that asset, and every asset page has "Show on map", which
+  opens the Network Twin zoomed to it
 - Light and dark themes with a sun/moon toggle in the top bar. The choice is remembered in the browser, the first
   visit follows the system setting, and charts, the schematic, map markers and the canvas basemap all switch with it
 - Custom line-icon set for treatment works, pumps, reservoirs, districts, pipes, boreholes, leaks and sensors, used in

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useSim } from '../sim/SimulationContext.jsx';
 import NetworkMap from '../components/network/NetworkMap.jsx';
 import GeoMap from '../components/network/GeoMap.jsx';
 import { BASEMAPS } from '../sim/geo.js';
+import { byId } from '../sim/network.js';
 import Inspector from '../components/network/Inspector.jsx';
 import EnergyByZone from '../components/EnergyByZone.jsx';
 import { Card, PageIntro } from '../components/ui.jsx';
@@ -58,7 +60,11 @@ function JourneyPanel({ sim }) {
 
 export default function NetworkTwin() {
   const { sim } = useSim();
-  const [selected, setSelected] = useState(null);
+  const [params] = useSearchParams();
+  const focusParam = params.get('focus');
+  const focus = focusParam && byId[focusParam] ? focusParam : null;
+  const [selected, setSelected] = useState(focus);
+  useEffect(() => { if (focus) setSelected(focus); }, [focus]);
   const [layers, setLayers] = useState({ flow: true, labels: true, pressure: true, truth: false });
   const [view, setView] = useState('map');
   const [basemap, setBasemap] = useState('canvas');
@@ -100,7 +106,7 @@ export default function NetworkTwin() {
           </div>
           <div style={{ padding: 10 }}>
             {view === 'map' ? (
-              <GeoMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} basemap={basemap} height={600} />
+              <GeoMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} basemap={basemap} height={600} focus={focus} />
             ) : (
               <NetworkMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} />
             )}

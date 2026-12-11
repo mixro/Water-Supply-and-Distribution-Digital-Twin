@@ -496,3 +496,15 @@ table.t tbody tr { transition: background 0.2s; }
   transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, fill 0.35s ease, stroke 0.35s ease !important;
 }
 @media (prefers-reduced-motion: reduce) { .theme-toggle .tt-icon { animation: none; } }
+
+/* ---------- asset links ---------- */
+.asset-bar { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: calc(var(--topbar-h) + 48px); }
+.asset-bar-info { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.asset-bar-info p { margin: 0; max-width: 820px; }
+#asset-detail, [id^="asset-"] { scroll-margin-top: calc(var(--topbar-h) + 48px); }
+.inspector-desc { margin: 0 0 10px; line-height: 1.5; }
+.inspector-links .btn svg { width: 14px; height: 14px; }
+.asset-bar .btn svg, .card .btn.sm svg { width: 14px; height: 14px; }
+.asset-focused { border-color: var(--water) !important; box-shadow: 0 0 0 1px var(--water), var(--shadow); }
+.asset-flash { animation: asset-flash 1.6s ease-out; }
+@keyframes asset-flash { 0% { box-shadow: 0 0 0 0 var(--water-glow); } 30% { box-shadow: 0 0 0 6px var(--water-glow); } 100% { box-shadow: 0 0 0 0 transparent; } }

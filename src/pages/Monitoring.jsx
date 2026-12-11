@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useAssetParam, useScrollToDetail, AssetBar, MapLink } from '../components/assetLinks.jsx';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { zones, byId } from '../sim/network.js';
 import { Card, PageIntro, Status, Tabs } from '../components/ui.jsx';
@@ -24,7 +25,8 @@ function stats(history, key) {
 
 export default function Monitoring() {
   const { sim, actions } = useSim();
-  const [zid, setZid] = useState(zones[0].id);
+  const [zid, setZid, raw] = useAssetParam(zones, zones[0].id);
+  useScrollToDetail(raw);
   const z = byId[zid];
   const zs = sim.zones[zid];
   const rows = useMemo(() => zones.map((x) => ({ z: x, p: stats(sim.history, `${x.id}:p`), q: stats(sim.history, `${x.id}:q`) })), [sim.history]);
@@ -83,7 +85,7 @@ export default function Monitoring() {
         </div>
       </Card>
 
-      <Tabs tabs={zones.map((x) => ({ id: x.id, label: x.name }))} value={zid} onChange={setZid} />
+      <AssetBar id={zid} tabs={zones.map((x) => ({ id: x.id, label: x.name }))} onChange={setZid} TabsComponent={Tabs} />
 
       <div className="grid g2">
         <Card icon={Activity} title={`${z.name}: inlet flow`} sub={`Measured vs twin expectation, m³/h · now ${f0(zs.meterFlow)} vs ${f0(zs.expected)}`}>

@@ -1,10 +1,23 @@
-import { Link } from 'react-router-dom';
 import { Droplets, Wrench } from 'lucide-react';
 import { byId } from '../../sim/network.js';
 import { useSim } from '../../sim/SimulationContext.jsx';
 import { Status, Meter } from '../ui.jsx';
 import { f0, f1, f2, f3, duration } from '../../utils/format.js';
 import { fmtDateTime } from '../../sim/time.js';
+import { DetailsLink, MapLink, describeAsset } from '../assetLinks.jsx';
+
+function About({ id }) {
+  return <p className="small muted inspector-desc">{describeAsset(id)}</p>;
+}
+
+function Footer({ id, links, children }) {
+  return (
+    <div className="row inspector-links" style={{ marginTop: 12, flexWrap: 'wrap', gap: 8 }}>
+      {children}
+      {links === 'map' ? <MapLink id={id} /> : <DetailsLink id={id} />}
+    </div>
+  );
+}
 
 function Row({ k, v, unit }) {
   return (
@@ -46,7 +59,7 @@ function LeakList({ target }) {
   );
 }
 
-export default function Inspector({ id }) {
+export default function Inspector({ id, links = 'details' }) {
   const { sim, actions } = useSim();
   const a = byId[id];
   if (!a) return null;
@@ -57,7 +70,8 @@ export default function Inspector({ id }) {
     return (
       <div>
         <div className="tiny muted">Treatment plant · {a.type}</div>
-        <h3 style={{ margin: '2px 0 10px' }}>{a.name}</h3>
+        <h3 style={{ margin: '2px 0 6px' }}>{a.name}</h3>
+        <About id={id} />
         <Row k="Output" v={f0(ps.production)} unit="m³/h" />
         <Row k="Design capacity" v={f0(a.capacityM3d)} unit="m³/day" />
         <Row k="Utilisation" v={f0(ps.utilisation * 100)} unit="%" />
@@ -68,7 +82,7 @@ export default function Inspector({ id }) {
           Plant availability: {f0(avail * 100)} %
           <input type="range" min="0.3" max="1" step="0.05" value={avail} onChange={(e) => actions.setPlantAvailability(id, Number(e.target.value))} />
         </label>
-        <Link to="/plants" className="small">Open plant dashboard</Link>
+        <Footer id={id} links={links} />
       </div>
     );
   }
@@ -78,7 +92,8 @@ export default function Inspector({ id }) {
     return (
       <div>
         <div className="tiny muted">{a.kind} pumping station{a.vsd ? ' · VSD' : ''}</div>
-        <h3 style={{ margin: '2px 0 10px' }}>{a.name}</h3>
+        <h3 style={{ margin: '2px 0 6px' }}>{a.name}</h3>
+        <About id={id} />
         <Row k="Flow" v={f0(st.flow)} unit="m³/h" />
         <Row k="Total head" v={f1(st.head)} unit="m" />
         <Row k="Pump efficiency" v={f0(st.eta * 100)} unit="%" />
@@ -102,7 +117,7 @@ export default function Inspector({ id }) {
             </div>
           ))}
         </div>
-        <Link to="/stations" className="small" style={{ display: 'inline-block', marginTop: 10 }}>Open station dashboard</Link>
+        <Footer id={id} links={links} />
       </div>
     );
   }
@@ -112,7 +127,8 @@ export default function Inspector({ id }) {
     return (
       <div>
         <div className="tiny muted">Service reservoir · {a.construction}</div>
-        <h3 style={{ margin: '2px 0 10px' }}>{a.name}</h3>
+        <h3 style={{ margin: '2px 0 6px' }}>{a.name}</h3>
+        <About id={id} />
         <Meter value={rs.pct} />
         <Row k="Level" v={`${f2(rs.level)} / ${f1(a.maxLevel)}`} unit="m" />
         <Row k="Volume" v={f0(rs.volume)} unit="m³" />
@@ -120,7 +136,7 @@ export default function Inspector({ id }) {
         <Row k="Trend" v={`${rs.trend >= 0 ? '+' : ''}${f2(rs.trend)}`} unit="m/h" />
         <Row k="Time to empty" v={rs.hoursToEmpty != null ? `${f1(rs.hoursToEmpty)} h` : 'Filling'} />
         <Row k="Top water level" v={f0(a.elevation + a.maxLevel)} unit="m a.s.l." />
-        <Link to="/reservoirs" className="small" style={{ display: 'inline-block', marginTop: 10 }}>Open reservoir dashboard</Link>
+        <Footer id={id} links={links} />
       </div>
     );
   }
@@ -130,19 +146,19 @@ export default function Inspector({ id }) {
     return (
       <div>
         <div className="tiny muted">District metered area · {f0(a.connections)} connections</div>
-        <h3 style={{ margin: '2px 0 10px' }}>{a.name}</h3>
+        <h3 style={{ margin: '2px 0 6px' }}>{a.name}</h3>
+        <About id={id} />
         <Row k="Inlet flow (meter)" v={f0(zs.meterFlow)} unit="m³/h" />
         <Row k="Twin expected flow" v={f0(zs.expected)} unit="m³/h" />
         <Row k="Customer consumption" v={f0(zs.consumption)} unit="m³/h" />
         <Row k="Background leakage" v={f0(zs.leakage)} unit="m³/h" />
         <Row k="Critical-point pressure" v={f1(zs.pressure)} unit="m" />
         <Row k="Population served" v={f0(a.population)} />
-        <div className="row" style={{ marginTop: 12 }}>
+        <Footer id={id} links={links}>
           <button className="btn sm danger" onClick={() => actions.createLeak({ target: id, cause: 'Operator-injected burst' })}>
             <Droplets /> Simulate burst
           </button>
-          <Link to="/monitoring" className="small">Pressure & flow</Link>
-        </div>
+        </Footer>
         <LeakList target={id} />
       </div>
     );
@@ -154,7 +170,8 @@ export default function Inspector({ id }) {
     return (
       <div>
         <div className="tiny muted">{a.role} main · {a.material}</div>
-        <h3 style={{ margin: '2px 0 10px' }}>{a.name}</h3>
+        <h3 style={{ margin: '2px 0 6px' }}>{a.name}</h3>
+        <About id={id} />
         <Row k="Flow" v={f0(ps.flow)} unit="m³/h" />
         <Row k="Velocity" v={f2(ps.velocity)} unit="m/s" />
         <Row k="Friction loss" v={f1(ps.headloss)} unit="m" />
@@ -162,14 +179,13 @@ export default function Inspector({ id }) {
         <Row k="Hazen–Williams C" v={a.C} />
         <Row k="Age" v={age} unit="years" />
         {ps.imbalance != null && <Row k="Flow imbalance (in − out)" v={f0(ps.imbalance)} unit="m³/h" />}
-        <div className="row" style={{ marginTop: 12 }}>
+        <Footer id={id} links={links}>
           {a.role !== 'Suction' && a.role !== 'Distribution' && (
             <button className="btn sm danger" onClick={() => actions.createLeak({ target: id, cause: 'Operator-injected burst' })}>
               <Droplets /> Simulate leak
             </button>
           )}
-          <Link to="/pipelines" className="small">Pipeline register</Link>
-        </div>
+        </Footer>
         <LeakList target={id} />
       </div>
     );

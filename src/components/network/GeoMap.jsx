@@ -141,6 +141,19 @@ function ViewButtons() {
   );
 }
 
+function FocusOn({ id }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!id) return;
+    const t = setTimeout(() => {
+      if (GEO_PATHS[id]) map.flyToBounds(L.latLngBounds(GEO_PATHS[id]).pad(0.25), { duration: 1.2, maxZoom: 14 });
+      else if (GEO[id]) map.flyTo(GEO[id], Math.max(map.getZoom(), 13), { duration: 1.2 });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [id, map]);
+  return null;
+}
+
 function FitOnce() {
   const map = useMap();
   useEffect(() => {
@@ -152,7 +165,7 @@ function FitOnce() {
 const PIPE_DARK = { casing: '#03070d', casingOpacity: 0.9, core: '#0e5a85', idle: '#1c2a3d', trans: '#22d3ee', dist: '#7fe3f5' };
 const PIPE_LIGHT = { casing: '#ffffff', casingOpacity: 0.95, core: '#9fd3ee', idle: '#c9d4e0', trans: '#0284c7', dist: '#0891b2' };
 
-export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, basemap = 'canvas', height = 560, interactive = true }) {
+export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, basemap = 'canvas', height = 560, interactive = true, focus = null }) {
   const { flow = true, labels = true, truth = false, pressure = true } = lay;
   const flowLayers = useRef({});
   const live = useRef({});
@@ -197,6 +210,7 @@ export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, base
         <TileLayer key={tileKey} url={base.url} attribution={base.attribution} maxZoom={19} maxNativeZoom={base.maxZoom} />
         {base.overlay && <TileLayer key={`${tileKey}-ref`} url={base.overlay} maxZoom={19} maxNativeZoom={base.maxZoom} zIndex={2} className="gm-ref" />}
         <FitOnce />
+        <FocusOn id={focus} />
         <MapEvents onSelect={onSelect} onZoom={setZoom} />
         {interactive && <ViewButtons />}
 
