@@ -1,21 +1,68 @@
 # AquaTwin: Water Supply & Distribution Digital Twin
 
-A React + Vite web application that simulates the operations of an urban water utility: treatment plants, pumping
-stations, reservoirs, the pipeline network, pressure and flow monitoring, pump energy, leakage detection and demand
-forecasting.
+AquaTwin is a React + Vite web application that simulates, in the browser, the day-to-day operation of an urban water
+utility: treatment works, pumping stations, service reservoirs, transmission and distribution mains, district metered
+areas (DMAs), leakage, energy and demand. Its headline view animates water moving from the treatment plants through the
+pumps, reservoirs and pipelines to consumers, and computes the energy used per cubic metre of water delivered (kWh/m³).
 
-> All data is simulated. The network is inspired by the geography of a coastal city supplied from an inland river, but
-> it is not an official system of, or endorsed by, any water utility.
+> **All data is simulated.** The network is inspired by the geography of a coastal East African city supplied from an
+> inland river, but every capacity, asset, tariff and reading is illustrative. This is not an official system of, or
+> endorsed by, any water utility.
+
+## Features
+
+| Module | What it shows |
+|---|---|
+| **Overview** | KPIs (24 h kWh/m³, production, consumption, NRW, storage, MW, cost, alarms), live mini-map, supply/demand and energy trends, DMA status, event log |
+| **Network Twin** | Animated SVG schematic: droplet speed follows modelled pipe velocity and droplet count follows flow; spinning pump impellers, live tank levels, pressure halos, leak markers, asset inspector with pump overrides and leak injection; embedded energy per m³ by district |
+| **Treatment Plants** | Process train, output vs capacity, turbidity / chlorine / pH against targets, availability scenarios |
+| **Pumping Stations** | Pump and system curves with the live operating point, efficiency curve, pump-set condition data, AUTO/ON/OFF overrides |
+| **Reservoirs & Tanks** | Animated tank gauges, inflow/outflow, time-to-empty, retention, 48 h level trends |
+| **Pipeline Network** | Asset register with live flow, velocity and head loss; likelihood × consequence risk matrix; flow-balance trend |
+| **Pressure & Flow** | Measured vs twin-expected DMA inflow and critical-point pressure, service-level compliance, demand scenarios |
+| **Energy & kWh/m³** | System and per-station specific energy, wire-to-water efficiency, kWh/m³/100 m, stage breakdown, tariff-aware scheduling, calculator, daily ledger |
+| **Leakage Detection** | Transmission flow balance, DMA residual (CUSUM-style), minimum night flow; incidents, time to detect, crew dispatch, leak simulator |
+| **Demand Forecast** | Holt-Winters (weekly season) with back-test vs seasonal-naive, 90 % intervals, what-ifs; 15-year demand vs capacity planning |
+| **Alarms & Events** | Active and historical alarms, severity filters, acknowledgement, event log |
+
+## Engineering model
+
+- **Hydraulics**: Hazen–Williams friction; pump operating points solved where the combined pump curve meets the system
+  curve; affinity laws for variable-speed drives; reservoir mass balance.
+- **Energy**: `P = ρ·g·Q·H / (η_pump·η_motor)` with efficiency falling away from the best efficiency point, plus intake
+  and treatment energy per m³. Headline KPI = total kWh / m³ delivered to customers.
+- **Demand**: diurnal profile × day-of-week × temperature × scenario, with noise.
+- **Leakage**: pressure-dependent background leakage (FAVAD, N1 = 1.0) and orifice-type bursts (N = 0.5).
+- **Control**: level-based pump staging with minimum run times and duty rotation by run hours, or tariff-aware
+  scheduling that pre-fills storage off-peak.
+
+The engine lives in `src/sim/` and has no UI dependencies.
+
+```
+src/
+  sim/          network data, hydraulics, demand, engine, analytics, forecasting, React context
+  components/   layout, charts, UI primitives, animated network map and inspector
+  pages/        one file per module
+  styles/       design system
+```
 
 ## Run locally
 
+Requires Node 20 or newer.
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
+npm run dev       # http://localhost:5173
+npm run build     # production build in dist/
+npm run preview   # serve the build locally
 ```
 
-## Deploy
+## Deploy to Netlify
 
-The repository includes `netlify.toml` (build command, publish folder, SPA redirect and headers) and `public/_redirects`,
-so it deploys on Netlify with no extra settings.
+The repository is ready for Netlify with no extra settings:
+
+- `netlify.toml` sets the build command (`npm run build`), publish folder (`dist`), Node 22, a single-page-app redirect
+  and security/caching headers.
+- `public/_redirects` repeats the SPA redirect so deep links such as `/network` work on refresh.
+
+In Netlify choose **Add new site → Import an existing project**, pick this repository and deploy.

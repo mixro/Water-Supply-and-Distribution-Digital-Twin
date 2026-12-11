@@ -72,8 +72,8 @@ function InjectForm() {
 export default function Leakage() {
   const { sim, actions } = useSim();
   const [showTruth, setShowTruth] = useState(false);
-  const [zid, setZid] = useState('Z-ILA');
-  const [pid, setPid] = useState('PL-01');
+  const [zid, setZid] = useState(() => sim.leaks.find((l) => l.type === 'dma' && l.status !== 'repaired' && l.status !== 'undetected')?.target ?? 'Z-ILA');
+  const [pid, setPid] = useState(() => sim.leaks.find((l) => l.type === 'transmission' && l.status !== 'repaired' && l.status !== 'undetected')?.target ?? 'PL-01');
   const leaks = sim.leaks.filter((l) => showTruth || l.status !== 'undetected');
   const open = sim.leaks.filter((l) => l.status === 'detected');
   const repairing = sim.leaks.filter((l) => l.status === 'repairing');
@@ -131,7 +131,7 @@ export default function Leakage() {
                     const [k, label] = STATUS[l.status];
                     return (
                       <tr key={l.id}>
-                        <td className="mono">{l.id}</td>
+                        <td className="mono" style={{ whiteSpace: 'nowrap' }}>{l.id}</td>
                         <td>
                           {byId[l.target].name}
                           {l.estimate?.chainage != null && <div className="tiny muted">near km {f1(l.estimate.chainage)} of {byId[l.target].length}</div>}

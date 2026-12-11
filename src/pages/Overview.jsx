@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Zap, Factory, Users, Droplets, Cylinder, Gauge, Coins, Siren } from 'lucide-react';
 import { useSim } from '../sim/SimulationContext.jsx';
 import { reservoirs, zones, plants, byId } from '../sim/network.js';
 import { Card, Kpi, Status, Meter, PageIntro } from '../components/ui.jsx';
 import { TimeChart } from '../components/charts.jsx';
 import EventFeed from '../components/EventFeed.jsx';
+import NetworkMap from '../components/network/NetworkMap.jsx';
 import { f0, f1, f2, compact, tzs } from '../utils/format.js';
 
 export function levelKind(pct) {
@@ -23,6 +24,7 @@ export function pressureKind(p) {
 
 export default function Overview() {
   const { sim } = useSim();
+  const navigate = useNavigate();
   const T = sim.totals;
   const today = sim.today;
   const openLeaks = sim.leaks.filter((l) => l.status === 'detected' || l.status === 'repairing');
@@ -46,17 +48,10 @@ export default function Overview() {
       </div>
 
       <div className="grid g-main-side">
-        <Card title="Supply and demand balance" sub="Last 48 h, 5-minute SCADA samples">
-          <TimeChart
-            data={sim.history}
-            unit="m³/h"
-            height={280}
-            series={[
-              { key: 'production', name: 'Production', color: 'var(--s1)', type: 'line' },
-              { key: 'supplied', name: 'Into DMAs', color: 'var(--s3)', type: 'line' },
-              { key: 'consumption', name: 'Customer use', color: 'var(--s2)', type: 'line' },
-            ]}
-          />
+        <Card title="Live network" sub="Water moving from source to tap · click to open the full twin" right={<Link to="/network" className="small">Open network twin</Link>} flush>
+          <div style={{ padding: 10, cursor: 'pointer' }}>
+            <NetworkMap sim={sim} onSelect={() => navigate('/network')} layers={{ flow: true, labels: false, pressure: true }} />
+          </div>
         </Card>
         <Card title="Reservoirs & tanks" right={<Link to="/reservoirs" className="small">Details</Link>}>
           <div className="col" style={{ gap: 14 }}>
@@ -84,35 +79,27 @@ export default function Overview() {
       </div>
 
       <div className="grid g2">
+        <Card title="Supply and demand balance" sub="Last 48 h, 5-minute SCADA samples">
+          <TimeChart
+            data={sim.history}
+            unit="m³/h"
+            height={240}
+            series={[
+              { key: 'production', name: 'Production', color: 'var(--s1)', type: 'line' },
+              { key: 'supplied', name: 'Into DMAs', color: 'var(--s3)', type: 'line' },
+              { key: 'consumption', name: 'Customer use', color: 'var(--s2)', type: 'line' },
+            ]}
+          />
+        </Card>
         <Card title="Energy per cubic metre delivered" sub="Instantaneous system kWh/m³ (pumping + treatment + intake)">
           <TimeChart
             data={sim.history}
             unit="kWh/m³"
             digits={2}
-            height={220}
+            height={240}
             series={[{ key: 'kwhPerM3', name: 'kWh/m³', color: 'var(--s7)', type: 'area' }]}
             refLines={[{ y: sim.rolling.kwhPerM3, label: `24 h avg ${f2(sim.rolling.kwhPerM3)}` }]}
           />
-        </Card>
-        <Card title="Treatment plants" right={<Link to="/plants" className="small">Details</Link>}>
-          <table className="t">
-            <thead>
-              <tr><th>Plant</th><th className="num">Output m³/h</th><th className="num">Load</th><th className="num">Turbidity NTU</th></tr>
-            </thead>
-            <tbody>
-              {plants.map((p) => {
-                const ps = sim.plants[p.id];
-                return (
-                  <tr key={p.id}>
-                    <td>{p.name}</td>
-                    <td className="num">{f0(ps.production)}</td>
-                    <td className="num">{f0(ps.utilisation * 100)} %</td>
-                    <td className="num">{f2(ps.turbidity)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
         </Card>
       </div>
 
@@ -143,10 +130,31 @@ export default function Overview() {
             </table>
           </div>
         </Card>
-        <Card title="Event log" right={<Link to="/alarms" className="small">All events</Link>}>
-          <EventFeed events={sim.events} limit={8} />
+        <Card title="Treatment plants" right={<Link to="/plants" className="small">Details</Link>}>
+          <table className="t">
+            <thead>
+              <tr><th>Plant</th><th className="num">Output m³/h</th><th className="num">Load</th><th className="num">Turbidity NTU</th></tr>
+            </thead>
+            <tbody>
+              {plants.map((p) => {
+                const ps = sim.plants[p.id];
+                return (
+                  <tr key={p.id}>
+                    <td>{p.name}</td>
+                    <td className="num">{f0(ps.production)}</td>
+                    <td className="num">{f0(ps.utilisation * 100)} %</td>
+                    <td className="num">{f2(ps.turbidity)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </Card>
       </div>
+
+      <Card title="Event log" right={<Link to="/alarms" className="small">All events</Link>}>
+        <EventFeed events={sim.events} limit={8} />
+      </Card>
     </>
   );
 }

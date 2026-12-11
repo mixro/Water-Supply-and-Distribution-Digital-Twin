@@ -269,3 +269,4 @@ table.t tr.selected td { background: rgba(34, 211, 238, 0.07); }
 @keyframes tankwave { from { transform: translateX(-50px); } to { transform: translateX(0); } }
 .pipe-anim { stroke-dasharray: 6 6; animation: pipeflow 0.8s linear infinite; }
 @keyframes pipeflow { to { stroke-dashoffset: -12; } }
+table.t td.num { white-space: nowrap; }
