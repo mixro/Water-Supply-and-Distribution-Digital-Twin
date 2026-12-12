@@ -34,6 +34,7 @@ export default function Overview() {
 
   return (
     <>
+      <div className="overview-backdrop" aria-hidden="true" />
       <PageIntro title="System overview" icon={LayoutDashboard}>
         Live operating picture of the simulated network: production, storage, distribution, losses and the energy it takes to
         deliver each cubic metre to customers.
