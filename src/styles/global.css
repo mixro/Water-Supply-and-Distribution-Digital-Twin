@@ -509,23 +509,23 @@ table.t tbody tr { transition: background 0.2s; }
 .asset-flash { animation: asset-flash 1.6s ease-out; }
 @keyframes asset-flash { 0% { box-shadow: 0 0 0 0 var(--water-glow); } 30% { box-shadow: 0 0 0 6px var(--water-glow); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
-/* ---------- overview backdrop (original illustration: treatment works, reservoirs, mains into the city) ---------- */
+/* ---------- overview backdrop (treatment plant photo supplied by the project owner) ---------- */
 .overview-backdrop {
   position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 380px; pointer-events: none;
   background-image:
     linear-gradient(90deg, var(--hero-veil-strong) 0%, var(--hero-veil) 45%, var(--hero-veil-soft) 100%),
-    url('/images/overview-works-dark.svg');
-  background-size: cover, cover; background-position: center, 60% 40%; background-repeat: no-repeat;
+    url('/images/overview-plant.webp');
+  background-size: cover, cover; background-position: center, center 55%; background-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
           mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
   animation: backdrop-in 1.2s ease-out both;
 }
-:root { --hero-veil-strong: rgba(7, 16, 29, 0.85); --hero-veil: rgba(7, 16, 29, 0.35); --hero-veil-soft: rgba(7, 16, 29, 0.05); }
-:root[data-theme="light"] { --hero-veil-strong: rgba(238, 243, 248, 0.92); --hero-veil: rgba(238, 243, 248, 0.45); --hero-veil-soft: rgba(238, 243, 248, 0.1); }
+:root { --hero-veil-strong: rgba(7, 16, 29, 0.9); --hero-veil: rgba(7, 16, 29, 0.6); --hero-veil-soft: rgba(7, 16, 29, 0.3); }
+:root[data-theme="light"] { --hero-veil-strong: rgba(238, 243, 248, 0.94); --hero-veil: rgba(238, 243, 248, 0.7); --hero-veil-soft: rgba(238, 243, 248, 0.35); }
 :root[data-theme="light"] .overview-backdrop {
   background-image:
     linear-gradient(90deg, var(--hero-veil-strong) 0%, var(--hero-veil) 45%, var(--hero-veil-soft) 100%),
-    url('/images/overview-works-light.svg');
+    url('/images/overview-plant.webp');
 }
 .content > :not(.overview-backdrop) { position: relative; z-index: 1; }
 .overview-backdrop + .page-intro { min-height: 210px; align-items: center !important; padding: 18px 0 26px; }
