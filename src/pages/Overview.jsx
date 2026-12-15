@@ -135,6 +135,7 @@ export default function Overview() {
           </div>
         </Card>
         <Card icon="plant" title="Treatment plants" right={<Link to="/plants" className="small">Details</Link>}>
+          <div className="table-wrap">
           <table className="t">
             <thead>
               <tr><th>Plant</th><th className="num">Output m³/h</th><th className="num">Load</th><th className="num">Turbidity NTU</th></tr>
@@ -153,6 +154,7 @@ export default function Overview() {
               })}
             </tbody>
           </table>
+          </div>
         </Card>
       </div>
 

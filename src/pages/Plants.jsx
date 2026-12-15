@@ -107,7 +107,7 @@ export default function Plants() {
               <button className="btn sm" onClick={() => actions.setPlantAvailability(id, 0.4)}>Filter outage (40 %)</button>
               <button className="btn sm primary" onClick={() => actions.setPlantAvailability(id, 1)}>Restore 100 %</button>
             </div>
-            <table className="t">
+            <div className="table-wrap"><table className="t">
               <tbody>
                 <tr><td className="muted">Delivers to</td><td>{byId[byId[p.station].to].name}</td></tr>
                 <tr><td className="muted">Clear-water pumps</td><td>{byId[p.station].name}</td></tr>
@@ -115,7 +115,7 @@ export default function Plants() {
                 <tr><td className="muted">Intake energy</td><td className="mono">{f2(p.intakeKwhPerM3)} kWh/m³</td></tr>
                 <tr><td className="muted">Design capacity</td><td className="mono">{f0(p.capacityM3d)} m³/day</td></tr>
               </tbody>
-            </table>
+            </table></div>
           </div>
         </Card>
       </div>

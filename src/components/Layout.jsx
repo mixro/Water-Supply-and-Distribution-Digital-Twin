@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
-import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon } from 'lucide-react';
+import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon, X, LayoutGrid } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext.jsx';
 import Logo from './Logo.jsx';
 import LiveTicker from './LiveTicker.jsx';
 import { NAV, TITLES } from './nav.js';
 import { useSim, SPEEDS } from '../sim/SimulationContext.jsx';
 import { fmtTime, fmtDate } from '../sim/time.js';
+
+const BOTTOM = [
+  { to: '/', label: 'Overview' },
+  { to: '/network', label: 'Network' },
+  { to: '/scenarios', label: 'Scenarios', badge: 'scenario' },
+  { to: '/alarms', label: 'Alarms', badge: 'alarms' },
+];
 
 export default function Layout() {
   const { sim, running, setRunning, speedId, setSpeedId, actions } = useSim();
@@ -30,13 +37,16 @@ export default function Layout() {
   return (
     <div className="app">
       <aside className={`sidebar ${open ? 'open' : ''}`}>
-        <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <Logo />
-          <div>
-            <div className="brand-name">AquaTwin</div>
-            <div className="brand-sub">Water Digital Twin</div>
-          </div>
-        </Link>
+        <div className="brand-row">
+          <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <Logo />
+            <div>
+              <div className="brand-name">AquaTwin</div>
+              <div className="brand-sub">Water Digital Twin</div>
+            </div>
+          </Link>
+          <button className="btn icon ghost drawer-close" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
+        </div>
         <nav className="nav">
           {NAV.map((n, i) =>
             n.section ? (
@@ -50,6 +60,16 @@ export default function Layout() {
             ),
           )}
         </nav>
+        <div className="drawer-controls">
+          <div className="nav-section" style={{ padding: '0 0 8px' }}>Simulation speed</div>
+          <div className="seg" role="group" aria-label="Simulation speed">
+            {SPEEDS.map((s) => (
+              <button key={s.id} className={speedId === s.id ? 'on' : ''} onClick={() => setSpeedId(s.id)}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="sidebar-foot">
           Simulated data for demonstration. Not an official system of any water utility.
         </div>
@@ -108,6 +128,23 @@ export default function Layout() {
         <main className="content page-enter" key={base}>
           <Outlet />
         </main>
+        <nav className="bottom-nav" aria-label="Quick navigation">
+          {BOTTOM.map((b) => {
+            const item = NAV.find((n) => n.to === b.to);
+            const Icon = item?.icon ?? LayoutGrid;
+            const badge = b.badge ? counts[b.badge] : 0;
+            return (
+              <NavLink key={b.to} to={b.to} end={b.to === '/'}>
+                <span className="bn-icon"><Icon />{badge > 0 && <span className="bn-badge">{b.badge === 'scenario' ? '' : badge}</span>}</span>
+                <span>{b.label}</span>
+              </NavLink>
+            );
+          })}
+          <button onClick={() => setOpen(true)} className={open ? 'active' : ''}>
+            <span className="bn-icon"><LayoutGrid /></span>
+            <span>More</span>
+          </button>
+        </nav>
       </div>
     </div>
   );

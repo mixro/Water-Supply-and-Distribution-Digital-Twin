@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { plants, stations, reservoirs, zones, pipelines, byId } from '../../sim/network.js';
 import { useTheme } from '../../theme/ThemeContext.jsx';
+import { useCompact } from '../../theme/useMediaQuery.js';
 import { GEO, GEO_PATHS, GEO_CENTER, GEO_ZOOM, BASEMAPS } from '../../sim/geo.js';
 import { ICON_SVG, iconForAsset } from '../icons/assetIcons.js';
 import { pipeWidth, pointAlong } from './geometry.js';
@@ -166,11 +167,14 @@ const PIPE_DARK = { casing: '#03070d', casingOpacity: 0.9, core: '#0e5a85', idle
 const PIPE_LIGHT = { casing: '#ffffff', casingOpacity: 0.95, core: '#9fd3ee', idle: '#c9d4e0', trans: '#0284c7', dist: '#0891b2' };
 
 export default function GeoMap({ sim, selected, onSelect, layers: lay = {}, basemap = 'canvas', height = 560, interactive = true, focus = null }) {
-  const { flow = true, labels = true, truth = false, pressure = true } = lay;
+  const { flow = true, labels: labelsOn = true, truth = false, pressure = true } = lay;
+  const compact = useCompact();
   const flowLayers = useRef({});
   const live = useRef({});
   const [zoom, setZoom] = useState(GEO_ZOOM);
-  const size = zoom <= 10 ? 28 : zoom === 11 ? 32 : 38;
+  // on phones the whole-network view is too dense for permanent labels: show them once zoomed in
+  const labels = labelsOn && (!compact || zoom >= 12);
+  const size = zoom <= 10 ? (compact ? 24 : 28) : zoom === 11 ? 32 : 38;
   const layout = useMemo(() => computeLayout(zoom, size + 4, labelZoom), [zoom, size]);
   const d = (id) => layout.delta[id] ?? [0, 0];
   const haloSize = Math.min(320, Math.round(70 * Math.pow(2, zoom - 10)));
