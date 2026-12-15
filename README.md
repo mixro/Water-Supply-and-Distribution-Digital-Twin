@@ -26,6 +26,17 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 | **Demand Forecast** | Holt-Winters (weekly season) with back-test vs seasonal-naive, 90 % intervals, what-ifs; 15-year demand vs capacity planning |
 | **Alarms & Events** | Active and historical alarms, severity filters, acknowledgement, event log |
 
+## Install as an app
+
+AquaTwin is a Progressive Web App. On Android (Chrome) use **Install app** from the menu or the install prompt; on
+iPhone/iPad (Safari) use **Share → Add to Home Screen**. It then opens full screen in its own window (standalone, no
+browser bar), with its own icon, splash colours and shortcuts to the Network Twin, Scenario Lab and Alarms.
+
+- `public/manifest.webmanifest`: name, icons (incl. maskable), `display: standalone`, theme colours, shortcuts
+- `public/sw.js`: caches the app shell and every build asset (listed at build time by `vite.config.js`), so the app
+  starts instantly and opens offline; pages are network-first so new releases arrive on the next launch
+- Safe-area padding keeps the top bar and bottom navigation clear of notches and the home indicator
+
 ## Look and feel
 
 - Overview hero backdrop: a treatment-plant photo (`public/images/overview-plant.webp`, supplied by the project owner)

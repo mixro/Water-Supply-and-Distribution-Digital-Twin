@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "AquaTwin · Water Supply & Distribution Digital Twin",
+  "short_name": "AquaTwin",
+  "description": "Simulated digital twin of an urban water network: treatment, pumping, storage, pipelines, leakage, energy per m³ and demand forecasting.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#07101d",
+  "theme_color": "#0b1626",
+  "categories": ["utilities", "productivity", "business"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Network Twin", "short_name": "Network", "url": "/network", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Scenario Lab", "short_name": "Scenarios", "url": "/scenarios", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Alarms & Events", "short_name": "Alarms", "url": "/alarms", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
