@@ -174,7 +174,7 @@ export default function Scenarios() {
           ))}
         </div>
 
-        <Card icon={Layers} title="Scenario stack" sub={stack.length ? `${stack.length} selected · combined in order` : 'Select scenarios on the left'} className="sticky-card">
+        <Card icon={Layers} id="scenario-stack" title="Scenario stack" sub={stack.length ? `${stack.length} selected · combined in order` : 'Select scenarios to combine'} className="sticky-card">
           {stack.length === 0 && <div className="empty">Nothing selected yet.</div>}
           <div className="col" style={{ gap: 14 }}>
             {stack.map((s) => {
@@ -210,6 +210,16 @@ export default function Scenarios() {
           </div>
         </Card>
       </div>
+
+      {stack.length > 0 && (
+        <div className="mobile-actionbar" role="region" aria-label="Scenario actions">
+          <span><strong>{stack.length}</strong> selected</span>
+          <button className="btn sm" onClick={() => document.getElementById('scenario-stack')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Adjust</button>
+          <button className="btn sm primary" disabled={running} onClick={() => { run(); setTimeout(() => document.getElementById('scenario-stack')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}>
+            {running ? <Loader2 className="spin" /> : <Play />} Run {hours} h
+          </button>
+        </div>
+      )}
 
       {running && !result && (
         <div className="skeleton-page"><div className="sk sk-big" /></div>

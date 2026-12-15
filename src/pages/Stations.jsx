@@ -141,7 +141,7 @@ export default function Stations() {
         </Card>
         <Card icon={Gauge} title="Pump efficiency curve" sub={`Best efficiency ${f0(s.etaMax * 100)} % at ${f0(s.bepQ)} m³/h per pump`}>
           <EfficiencyCurve sim={sim} s={s} />
-          <div className="grid g3" style={{ gap: 10, marginTop: 10 }}>
+          <div className="grid g3 pump-grid" style={{ gap: 10, marginTop: 10 }}>
             {[
               ['Flow', `${f0(st.flow)} m³/h`],
               ['Power', `${f0(st.powerKw)} kW`],
