@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon, X, LayoutGrid } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext.jsx';
@@ -8,19 +8,19 @@ import { NAV, TITLES } from './nav.js';
 import { useSim, SPEEDS } from '../sim/SimulationContext.jsx';
 import { fmtTime, fmtDate } from '../sim/time.js';
 
-const BOTTOM = [
-  { to: '/', label: 'Overview' },
-  { to: '/network', label: 'Network' },
-  { to: '/scenarios', label: 'Scenarios', badge: 'scenario' },
-  { to: '/alarms', label: 'Alarms', badge: 'alarms' },
-];
 
 export default function Layout() {
   const { sim, running, setRunning, speedId, setSpeedId, actions } = useSim();
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
   const loc = useLocation();
+  const bnRef = useRef(null);
   useEffect(() => setOpen(false), [loc.pathname]);
+  // keep the current page's icon in view in the scrolling bottom bar
+  useEffect(() => {
+    const el = bnRef.current?.querySelector('a.active');
+    if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [loc.pathname]);
 
   const base = '/' + (loc.pathname.split('/')[1] ?? '');
   const title = TITLES[base] ?? 'AquaTwin';
@@ -129,18 +129,18 @@ export default function Layout() {
           <Outlet />
         </main>
         <nav className="bottom-nav" aria-label="Quick navigation">
-          {BOTTOM.map((b) => {
-            const item = NAV.find((n) => n.to === b.to);
-            const Icon = item?.icon ?? LayoutGrid;
-            const badge = b.badge ? counts[b.badge] : 0;
-            return (
-              <NavLink key={b.to} to={b.to} end={b.to === '/'}>
-                <span className="bn-icon"><Icon />{badge > 0 && <span className="bn-badge">{b.badge === 'scenario' ? '' : badge}</span>}</span>
-                <span>{b.label}</span>
-              </NavLink>
-            );
-          })}
-          <button onClick={() => setOpen(true)} className={open ? 'active' : ''}>
+          <div className="bn-scroll" ref={bnRef}>
+            {NAV.filter((n) => n.to).map((n) => {
+              const badge = n.badge ? counts[n.badge] : 0;
+              return (
+                <NavLink key={n.to} to={n.to} end={n.end} title={n.label}>
+                  <span className="bn-icon"><n.icon />{badge > 0 && <span className={`bn-badge ${n.badge === 'scenario' ? 'dot' : ''}`}>{n.badge === 'scenario' ? '' : badge}</span>}</span>
+                  <span>{n.short ?? n.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+          <button onClick={() => setOpen(true)} className={`bn-more ${open ? 'active' : ''}`} aria-label="Open full menu">
             <span className="bn-icon"><LayoutGrid /></span>
             <span>More</span>
           </button>
