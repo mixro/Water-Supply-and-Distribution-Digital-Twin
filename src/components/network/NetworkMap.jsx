@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { MAP, plants, stations, reservoirs, zones, pipelines, byId } from '../../sim/network.js';
+import { plants, stations, reservoirs, zones, pipelines } from '../../sim/network.js';
 import { smoothPath, pipeWidth, pointAlong } from './geometry.js';
+import { WIDE, TALL, plantLinks } from './layouts.js';
+import { useUpright } from '../../theme/useMediaQuery.js';
 import './network.css';
 
 const fmt = (x) => (Number.isFinite(x) ? Math.round(x).toLocaleString('en-US') : '–');
@@ -17,6 +19,16 @@ function pipeColor(role) {
   return '#22d3ee';
 }
 
+/** Name and live values under an asset; `x`/`y` place it when the asset itself is not translated. */
+function Label({ x = 0, y = 0, name, values, nameAt, valueAt }) {
+  return (
+    <>
+      <text x={x} y={y + nameAt} className="node-name">{name}</text>
+      {values.map((v, i) => <text key={i} x={x} y={y + valueAt + i * 13} className="node-val">{v}</text>)}
+    </>
+  );
+}
+
 /**
  * Animated schematic of the network. Water movement is drawn by a requestAnimationFrame loop:
  * dashes and droplets advance along each pipe at a screen speed proportional to the real
@@ -28,8 +40,11 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
   const pathRefs = useRef({});
   const dropRefs = useRef({});
   const live = useRef({});
+  const layout = useUpright() ? TALL : WIDE;
+  const tall = layout === TALL;
+  const { pos, routes, names = {} } = layout;
 
-  const paths = useMemo(() => Object.fromEntries(pipelines.map((p) => [p.id, smoothPath(p.path)])), []);
+  const paths = useMemo(() => Object.fromEntries(pipelines.map((p) => [p.id, smoothPath(routes[p.id])])), [routes]);
 
   // latest hydraulic state for the animation loop
   live.current = Object.fromEntries(
@@ -84,7 +99,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [flow]);
+  }, [flow, layout]); // a new layout means new path lengths
 
   const openLeaks = sim.leaks.filter((l) => l.status !== 'repaired' && (truth || l.status !== 'undetected'));
   const sel = (id) => (selected === id ? 'selected' : '');
@@ -94,10 +109,9 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
   };
 
   return (
-    <div className="netmap-scroll">
     <svg
-      className="netmap"
-      viewBox={`0 0 ${MAP.width} ${MAP.height}`}
+      className={`netmap ${layout.id}`}
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
       preserveAspectRatio="xMidYMid meet"
       style={{ height: height ?? 'auto' }}
       onClick={() => onSelect?.(null)}
@@ -121,27 +135,41 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
         </filter>
         {reservoirs.map((r) => (
           <clipPath key={r.id} id={`clip-${r.id}`}>
-            <rect x={r.x - 17} y={r.y - 15} width="34" height="30" rx="5" />
+            <rect x={pos[r.id][0] - 17} y={pos[r.id][1] - 15} width="34" height="30" rx="5" />
           </clipPath>
         ))}
       </defs>
 
       {/* base map */}
-      <rect width={MAP.width} height={MAP.height} style={{ fill: 'var(--map-bg)' }} />
-      <rect width={MAP.width} height={MAP.height} fill="url(#grid)" />
-      <path d="M790,0 C805,90 788,180 806,250 C832,322 902,360 940,420 C966,462 984,520 1000,545 L1000,0 Z" fill="url(#ocean)" />
-      <path d="M790,0 C805,90 788,180 806,250 C832,322 902,360 940,420 C966,462 984,520 1000,545" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="1.5" />
-      <text x="905" y="150" className="map-label ocean">INDIAN OCEAN</text>
-      <path d="M0,40 C40,70 18,150 46,210 C70,262 30,330 44,380 C58,430 22,500 40,650" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="5" strokeLinecap="round" opacity="0.8" />
-      <text x="18" y="560" className="map-label river" transform="rotate(-80 18 560)">RUVU RIVER</text>
-      <path d="M520,650 C580,580 620,540 650,505" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="3" opacity="0.7" />
+      <rect width={layout.width} height={layout.height} style={{ fill: 'var(--map-bg)' }} />
+      <rect width={layout.width} height={layout.height} fill="url(#grid)" />
+      {tall ? (
+        <>
+          <path d="M14,0 C2,40 8,150 3,200 C0,250 12,290 4,345" className="map-river" strokeWidth="5" />
+          <text x="14" y="340" className="map-label river">RUVU RIVER</text>
+        </>
+      ) : (
+        <>
+          <path d="M790,0 C805,90 788,180 806,250 C832,322 902,360 940,420 C966,462 984,520 1000,545 L1000,0 Z" fill="url(#ocean)" />
+          <path d="M790,0 C805,90 788,180 806,250 C832,322 902,360 940,420 C966,462 984,520 1000,545" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="1.5" />
+          <text x="905" y="150" className="map-label ocean">INDIAN OCEAN</text>
+          <path d="M0,40 C40,70 18,150 46,210 C70,262 30,330 44,380 C58,430 22,500 40,650" className="map-river" strokeWidth="5" />
+          <text x="18" y="560" className="map-label river" transform="rotate(-80 18 560)">RUVU RIVER</text>
+          <path d="M520,650 C580,580 620,540 650,505" fill="none" style={{ stroke: 'var(--map-river)' }} strokeWidth="3" opacity="0.7" />
+        </>
+      )}
+
+      {/* plant to pumping station */}
+      {plantLinks.map(([a, b]) => (
+        <path key={a} d={`M${pos[a]} L${pos[b]}`} className="plant-link" />
+      ))}
 
       {/* pressure halos */}
       {pressure &&
         zones.map((z) => {
           const zs = sim.zones[z.id];
-          const r = 30 + Math.sqrt(zs.consumption) * 0.75;
-          return <circle key={`halo-${z.id}`} cx={z.x} cy={z.y} r={r} fill={pressureColor(zs.pressure)} opacity="0.08" />;
+          const r = (30 + Math.sqrt(zs.consumption) * 0.75) * layout.halo;
+          return <circle key={`halo-${z.id}`} cx={pos[z.id][0]} cy={pos[z.id][1]} r={r} fill={pressureColor(zs.pressure)} opacity="0.08" />;
         })}
 
       {/* pipelines */}
@@ -186,10 +214,10 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
       {openLeaks.map((l) => {
         let x;
         let y;
-        if (l.type === 'transmission') [x, y] = pointAlong(byId[l.target].path, l.position);
+        if (l.type === 'transmission') [x, y] = pointAlong(routes[l.target], l.position);
         else {
-          x = byId[l.target].x + 22;
-          y = byId[l.target].y - 22;
+          x = pos[l.target][0] + 22;
+          y = pos[l.target][1] - 22;
         }
         const ghost = l.status === 'undetected';
         return (
@@ -206,7 +234,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
       {plants.map((p) => {
         const ps = sim.plants[p.id];
         return (
-          <g key={p.id} className={`asset plant ${sel(p.id)}`} transform={`translate(${p.x},${p.y})`} onClick={click(p.id)}>
+          <g key={p.id} className={`asset plant ${sel(p.id)}`} transform={`translate(${pos[p.id]})`} onClick={click(p.id)}>
             <title>{`${p.name}\n${fmt(ps.production)} m³/h · ${(ps.utilisation * 100).toFixed(0)} % of capacity`}</title>
             <rect x="-26" y="-20" width="52" height="40" rx="8" className="node-bg" />
             <rect x="-18" y="-6" width="14" height="14" rx="2" className="plant-basin" />
@@ -214,12 +242,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
             <rect x="-18" y={8 - 14 * Math.min(1, ps.utilisation)} width="14" height={14 * Math.min(1, ps.utilisation)} className="plant-water" />
             <rect x="0" y={8 - 14 * Math.min(1, ps.utilisation)} width="14" height={14 * Math.min(1, ps.utilisation)} className="plant-water" />
             <path d="M-20,-12 h40" className="plant-roof" />
-            {labels && (
-              <>
-                <text y="34" className="node-name">{p.short}</text>
-                <text y="47" className="node-val">{fmt(ps.production)} m³/h</text>
-              </>
-            )}
+            {labels && <Label name={p.short} values={[`${fmt(ps.production)} m³/h`]} nameAt={34} valueAt={47} />}
           </g>
         );
       })}
@@ -228,25 +251,21 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
       {reservoirs.map((r) => {
         const rs = sim.reservoirs[r.id];
         const h = 30 * rs.pct;
+        const [x, y] = pos[r.id];
         return (
           <g key={r.id} className={`asset reservoir ${sel(r.id)}`} onClick={click(r.id)}>
             <title>{`${r.name}\n${(rs.pct * 100).toFixed(0)} % · ${fmt(rs.volume)} m³`}</title>
-            <rect x={r.x - 21} y={r.y - 19} width="42" height="38" rx="8" className="node-bg" />
+            <rect x={x - 21} y={y - 19} width="42" height="38" rx="8" className="node-bg" />
             <g clipPath={`url(#clip-${r.id})`}>
-              <rect x={r.x - 17} y={r.y - 15} width="34" height="30" style={{ fill: 'var(--map-land)' }} />
-              <g transform={`translate(0 ${(r.y + 15 - h).toFixed(1)})`}>
+              <rect x={x - 17} y={y - 15} width="34" height="30" style={{ fill: 'var(--map-land)' }} />
+              <g transform={`translate(0 ${(y + 15 - h).toFixed(1)})`}>
                 <g className="wave">
-                  <path d={`M${r.x - 60},0 q8.5,-3 17,0 t17,0 t17,0 t17,0 t17,0 t17,0 t17,0 t17,0 V40 H${r.x - 60} Z`} className="tank-water" />
+                  <path d={`M${x - 60},0 q8.5,-3 17,0 t17,0 t17,0 t17,0 t17,0 t17,0 t17,0 t17,0 V40 H${x - 60} Z`} className="tank-water" />
                 </g>
               </g>
             </g>
-            <rect x={r.x - 17} y={r.y - 15} width="34" height="30" rx="5" className="tank-shell" />
-            {labels && (
-              <>
-                <text x={r.x} y={r.y + 33} className="node-name">{r.short}</text>
-                <text x={r.x} y={r.y + 46} className="node-val">{(rs.pct * 100).toFixed(0)} %</text>
-              </>
-            )}
+            <rect x={x - 17} y={y - 15} width="34" height="30" rx="5" className="tank-shell" />
+            {labels && <Label x={x} y={y} name={r.short} values={[`${(rs.pct * 100).toFixed(0)} %`]} nameAt={33} valueAt={46} />}
           </g>
         );
       })}
@@ -257,7 +276,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
         const running = st.running > 0;
         const faults = st.pumps.filter((p) => p.fault).length;
         return (
-          <g key={s.id} className={`asset station ${sel(s.id)} ${running ? 'on' : 'off'}`} transform={`translate(${s.x},${s.y})`} onClick={click(s.id)}>
+          <g key={s.id} className={`asset station ${sel(s.id)} ${running ? 'on' : 'off'}`} transform={`translate(${pos[s.id]})`} onClick={click(s.id)}>
             <title>{`${s.name}\n${st.running}/${s.pumpCount} pumps · ${fmt(st.flow)} m³/h · ${fmt(st.powerKw)} kW`}</title>
             <circle r="16" className="node-bg round" />
             <g className="impeller" style={{ animationDuration: `${running ? 1.6 / st.speed : 0}s`, animationPlayState: running ? 'running' : 'paused' }}>
@@ -267,12 +286,9 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
             </g>
             <circle r="2.5" className="hub" />
             {faults > 0 && <circle r="5" cx="13" cy="-13" className="fault-dot" />}
-            {labels && (
-              <>
-                <text y="-24" className="node-name">{s.short}</text>
-                <text y="30" className="node-val">{st.running}/{s.pumpCount} · {fmt(st.powerKw)} kW</text>
-              </>
-            )}
+            {labels && (tall
+              ? <Label name={names[s.id] ?? s.short} values={[`${fmt(st.powerKw)} kW`]} nameAt={33} valueAt={46} />
+              : <Label name={s.short} values={[`${st.running}/${s.pumpCount} · ${fmt(st.powerKw)} kW`]} nameAt={-24} valueAt={30} />)}
           </g>
         );
       })}
@@ -282,7 +298,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
         const zs = sim.zones[z.id];
         const col = pressureColor(zs.pressure);
         return (
-          <g key={z.id} className={`asset zone ${sel(z.id)}`} transform={`translate(${z.x},${z.y})`} onClick={click(z.id)}>
+          <g key={z.id} className={`asset zone ${sel(z.id)}`} transform={`translate(${pos[z.id]})`} onClick={click(z.id)}>
             <title>{`${z.name} DMA\n${fmt(zs.inflow)} m³/h · ${zs.pressure.toFixed(1)} m pressure`}</title>
             <circle r="22" className="node-bg round" />
             <circle r="22" fill="none" stroke={col} strokeWidth="2" strokeDasharray="4 3" />
@@ -292,15 +308,14 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
               <path d="M-6,-9 l4,-4 l4,4 v6 h-8z" />
             </g>
             {labels && (
-              <>
-                <text y="36" className="node-name">{z.name}</text>
-                <text y="49" className="node-val">{fmt(zs.inflow)} m³/h · {zs.pressure.toFixed(0)} m</text>
-              </>
+              <Label
+                name={names[z.id] ?? z.name} nameAt={36} valueAt={49}
+                values={tall ? [`${fmt(zs.inflow)} m³/h`, `${zs.pressure.toFixed(0)} m`] : [`${fmt(zs.inflow)} m³/h · ${zs.pressure.toFixed(0)} m`]}
+              />
             )}
           </g>
         );
       })}
     </svg>
-    </div>
   );
 }

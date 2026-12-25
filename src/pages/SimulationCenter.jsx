@@ -61,6 +61,18 @@ function findings(r) {
   return out;
 }
 
+/** True while the element is on screen (above the bars at the bottom of a phone). */
+function useOnScreen(ref) {
+  const [seen, setSeen] = useState(true);
+  useEffect(() => {
+    if (!ref.current) return undefined;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '0px 0px -70px 0px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [ref]);
+  return seen;
+}
+
 function ParamControl({ p, value, onChange }) {
   if (p.type === 'select')
     return (
@@ -105,6 +117,8 @@ function Simulator({ exercise, initial }) {
   const worker = useRef(null);
   const reqId = useRef(0);
   const resultsRef = useRef(null);
+  const runRef = useRef(null);
+  const runOnScreen = useOnScreen(runRef);
 
   useEffect(() => {
     worker.current = new Worker(new URL('../sim/whatif.worker.js', import.meta.url), { type: 'module' });
@@ -203,7 +217,7 @@ function Simulator({ exercise, initial }) {
                   {[24, 48].map((h) => <button key={h} className={hours === h ? 'on' : ''} onClick={() => setHours(h)}>{h} h</button>)}
                 </div>
               </div>}
-              <button className="btn primary run-btn" disabled={!stack.length || running} onClick={run}>
+              <button ref={runRef} className="btn primary run-btn" disabled={!stack.length || running} onClick={run}>
                 {running ? <Loader2 className="spin" /> : <Play />} {running ? 'Simulating…' : `Run what-if (${hours} h)`}
               </button>
               <button className="btn" disabled={!stack.length} onClick={applyLive}><Radio /> Apply to live twin</button>
@@ -214,7 +228,7 @@ function Simulator({ exercise, initial }) {
         </Card>
       )}
 
-      {showBuilder && stack.length > 0 && (
+      {showBuilder && stack.length > 0 && !runOnScreen && (
         <div className="mobile-actionbar" role="region" aria-label="Scenario actions">
           <span><strong>{stack.length}</strong> selected</span>
           <button className="btn sm" onClick={() => document.getElementById('scenario-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Adjust</button>
@@ -237,7 +251,7 @@ function Simulator({ exercise, initial }) {
           <div className="grid g-main-side">
             <Card title="Outcome comparison" flush>
               <div className="table-wrap">
-                <table className="t">
+                <table className="t compare-table">
                   <thead>
                     <tr><th>Metric</th><th className="num">Baseline</th><th className="num">Scenario</th><th className="num">Change</th><th>Effect</th></tr>
                   </thead>
@@ -249,9 +263,9 @@ function Simulator({ exercise, initial }) {
                       return (
                         <tr key={m.key}>
                           <td>{m.label}</td>
-                          <td className="num">{m.fmt(b)}{m.unit && m.key !== 'cost' ? ` ${m.unit}` : ''}</td>
-                          <td className="num"><strong>{m.fmt(s)}{m.unit && m.key !== 'cost' ? ` ${m.unit}` : ''}</strong></td>
-                          <td className="num">{deltaText(m, b, s)}</td>
+                          <td className="num" data-label="Baseline">{m.fmt(b)}{m.unit && m.key !== 'cost' ? ` ${m.unit}` : ''}</td>
+                          <td className="num" data-label="Scenario"><strong>{m.fmt(s)}{m.unit && m.key !== 'cost' ? ` ${m.unit}` : ''}</strong></td>
+                          <td className="num" data-label="Change">{deltaText(m, b, s)}</td>
                           <td><Status kind={k}>{label}</Status></td>
                         </tr>
                       );

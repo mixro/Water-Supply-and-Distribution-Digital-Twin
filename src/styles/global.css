@@ -680,7 +680,6 @@ table.t tbody tr { transition: background 0.2s; }
 
   .pump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .geomap { height: 440px !important; }
-  .netmap { width: 720px; } /* readable labels: the schematic scrolls sideways */
   .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .page-intro > .row, .page-intro > .row > * { max-width: 100%; min-width: 0; }
   .seg button { white-space: nowrap; flex: none; }
@@ -838,9 +837,10 @@ fieldset.plain:disabled { opacity: 0.6; }
 @media (max-width: 760px) {
   .console-group { grid-template-columns: 1fr; gap: 6px; }
   .console-body { grid-template-columns: 1fr; scroll-margin-top: calc(var(--topbar-h) + 44px); }
-  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
-  .chips::-webkit-scrollbar { display: none; }
-  .scenario-chip { flex: none; min-height: 40px; }
+  .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scenario-chip { min-height: 48px; padding: 6px 10px; line-height: 1.25; }
+  .scenario-chip > svg:last-child { margin-left: auto; }
+  .scenario-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .quiz-options { grid-template-columns: 1fr; }
   .model-body { grid-template-columns: 1fr; }
   .journey { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -851,4 +851,84 @@ fieldset.plain:disabled { opacity: 0.6; }
   .lesson-nav .btn { flex: 1 1 100%; }
   .learn-hero { padding: 16px; }
   .learn-hero .btn { flex: 1 1 auto; }
+}
+
+.event-feed { list-style: none; margin: 0; padding: 0; }
+.event-feed li { display: grid; grid-template-columns: 92px 78px 1fr; gap: 10px; padding: 8px 0; align-items: start; border-bottom: 1px solid var(--border); }
+.event-feed li:last-child { border-bottom: 0; }
+.event-feed li > .mono { padding-top: 2px; }
+.event-text { color: var(--text-2); }
+.inspector-slot { min-width: 0; display: flex; flex-direction: column; scroll-margin-top: calc(var(--topbar-h) + 44px); }
+.inspector-slot > .card { flex: 1; }
+.only-phone { display: none; }
+.mode-seg button { flex: 1; height: 26px; font-size: 11px; }
+
+/* ---------- phones: comfortable touch targets, nothing hidden off the side ---------- */
+@media (max-width: 760px) {
+  .btn { height: 42px; }
+  .btn.sm { height: 38px; padding: 0 12px; }
+  .btn.icon { width: 42px; }
+  .btn.icon.sm { width: 38px; padding: 0; }
+  .ov-actions .btn { height: 42px; }
+  .run-btn { height: 46px; }
+  .seg button { height: 38px; padding: 0 12px; }
+  .mode-seg button { font-size: 12px; }
+  .pump-chip { flex: 1 1 100%; }
+  select, input[type='number'], input[type='text'] { height: 44px; font-size: 16px; } /* below 16px iOS zooms the page on focus */
+  input[type='range'] { height: 36px; }
+  .content .field { gap: 2px; font-size: 13px; }
+  .card-h .right > a.small, .lesson-crumbs a { display: inline-flex; align-items: center; min-height: 40px; margin: -10px 0; padding: 0 2px; }
+  .ov-state { padding: 6px 0; margin: -6px 0; }
+  .lesson-hint { min-height: 44px; }
+}
+
+@media (max-width: 640px) {
+  .hide-phone, .lesson-list-card { display: none !important; }
+  .only-phone { display: inline-flex; }
+
+  .topbar { gap: 4px; }
+  .topbar .btn.icon { width: 36px; height: 38px; }
+  .topbar .live-dot { display: none; } /* the bar below already says whether the data is live */
+
+  .page-intro > .row:has(.layer-seg), .page-intro > .row > *:has(> .layer-seg) { width: 100%; }
+  .layer-seg { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
+  .layer-seg button { border-bottom: 1px solid var(--border); }
+  .layer-seg button:nth-child(even) { border-right: 0; }
+  .layer-seg button:nth-last-child(-n + 2) { border-bottom: 0; }
+  .twin-view > .seg { display: flex; align-self: stretch; }
+  .twin-view > .seg button { flex: 1; }
+
+  .ov-tile-title { gap: 7px; font-size: 12.5px; white-space: nowrap; }
+  .district-table th { white-space: normal !important; vertical-align: bottom; }
+  .t.district-table th, .t.district-table td { padding-left: 7px; padding-right: 7px; }
+  .t.district-table tr > :first-child { padding-left: 12px; white-space: normal; }
+  .t.district-table tr > :last-child { padding-right: 12px; }
+  .district-table .cell-icon svg, .district-table .cell-icon .asset-icon { display: none; }
+  .event-feed li { grid-template-columns: auto 1fr; gap: 4px 10px; padding: 10px 0; }
+  .event-feed li > .mono { justify-self: end; grid-column: 2; grid-row: 1; }
+  .event-feed li > .event-text { grid-column: 1 / -1; }
+
+  /* what-if results: one block per measure instead of a five-column table */
+  .compare-table, .compare-table tbody { display: block; }
+  .compare-table thead { display: none; }
+  .t.compare-table tr { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px 10px; padding: 12px; border-bottom: 1px solid var(--border); }
+  .t.compare-table tr:last-child { border-bottom: 0; }
+  .t.compare-table td { display: block; padding: 0; border: 0; white-space: normal !important; }
+  .t.compare-table td:first-child { grid-column: 1 / 3; font-weight: 500; }
+  .t.compare-table td:last-child { grid-column: 3; grid-row: 1; justify-self: end; }
+  .t.compare-table td.num { text-align: left; font-size: 12.5px; }
+  .t.compare-table td.num::before { content: attr(data-label); display: block; margin-bottom: 2px; font: 400 11.5px var(--font); color: var(--muted); }
+
+  .lesson-grid { gap: 10px; }
+  .lesson-card { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 3px 12px; padding: 13px 14px; }
+  .lesson-card > .row { display: contents; }
+  .lesson-card .icon-tile { grid-row: 1 / span 4; }
+  .lesson-card > :not(.row), .lesson-card > .row > .tiny { grid-column: 2; }
+  .lesson-card h3 { margin: 0; }
+  .lesson-meta { margin-top: 3px; }
+  .learn-progress { flex-direction: column; align-items: stretch; gap: 8px; }
+  .learn-progress .meter { width: 100%; }
+  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .readouts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .hgl text { font-size: 19px; }
 }

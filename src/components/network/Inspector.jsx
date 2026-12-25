@@ -107,9 +107,9 @@ export default function Inspector({ id, links = 'details' }) {
                 <strong>{p.label}</strong>
                 {p.fault ? <Status kind="crit">Fault</Status> : p.running ? <Status kind="good">Running</Status> : <Status kind="neutral">Standby</Status>}
               </span>
-              <div className="seg">
+              <div className="seg mode-seg">
                 {['auto', 'on', 'off'].map((m) => (
-                  <button key={m} className={p.mode === m ? 'on' : ''} style={{ height: 24, fontSize: 11 }} onClick={() => actions.setPumpMode(id, p.id, m)}>
+                  <button key={m} className={p.mode === m ? 'on' : ''} onClick={() => actions.setPumpMode(id, p.id, m)}>
                     {m.toUpperCase()}
                   </button>
                 ))}
