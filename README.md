@@ -13,9 +13,10 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 
 | Module | What it shows |
 |---|---|
-| **Overview** | KPIs (24 h kWh/m³, production, consumption, NRW, storage, MW, cost, alarms), live mini-map, supply/demand and energy trends, DMA status, event log |
-| **Network Twin** | Geographic Leaflet map (dark, streets or satellite basemap) with assets at approximate real positions across Dar es Salaam and the Coast Region, plus a schematic view. Animated flow: droplet speed follows modelled pipe velocity and droplet count follows flow; spinning pump impellers, live tank levels, pressure halos, leak markers, asset inspector with pump overrides and leak injection; embedded energy per m³ by district |
-| **Scenario Lab** | 11 stackable scenarios with adjustable parameters: pumping station failure, grid power outage, trunk main burst, distribution burst, drought, heat wave, population growth, leakage reduction, pressure management (PRVs), pump refurbishment and tariff change. Runs a 24/48 h what-if (baseline vs scenario from the same state and seed, in a Web Worker) comparing kWh/m³, energy cost, delivered and unserved demand, losses, NRW, pressure, storage and alarms, with charts and key findings; or applies the scenario to the live twin |
+| **Overview** | Network status, headline figures (delivered, kWh/m³, NRW, energy cost), health of production, storage, pressure and leaks, live network, alarms that need attention, supply/demand and energy trends, DMA status, event log |
+| **Network Twin** | Opens on an animated schematic, with a switch to a geographic Leaflet map (dark, streets or satellite basemap) that places assets at approximate real positions across Dar es Salaam and the Coast Region. Animated flow: droplet speed follows modelled pipe velocity and droplet count follows flow; spinning pump impellers, live tank levels, pressure halos, leak markers, asset inspector with pump overrides and leak injection; embedded energy per m³ by district |
+| **Learning Center** | Ten lessons in three parts, each with objectives, worked examples, an interactive model, live readings from the twin and a four-question quiz; ten linked exercises; a searchable glossary; progress saved in the browser |
+| **Simulation Center** | **Guided exercises:** predict an outcome or meet a set of goals, then check it against the simulation. **Free simulation:** 11 stackable scenarios with adjustable parameters: pumping station failure, grid power outage, trunk main burst, distribution burst, drought, heat wave, population growth, leakage reduction, pressure management (PRVs), pump refurbishment and tariff change. Runs a 24/48 h what-if (baseline vs scenario from the same state and seed, in a Web Worker) comparing kWh/m³, energy cost, delivered and unserved demand, losses, NRW, pressure, storage and alarms, with charts and key findings; or applies the scenario to the live twin |
 | **Treatment Plants** | Process train, output vs capacity, turbidity / chlorine / pH against targets, availability scenarios |
 | **Pumping Stations** | Pump and system curves with the live operating point, efficiency curve, pump-set condition data, AUTO/ON/OFF overrides |
 | **Reservoirs & Tanks** | Animated tank gauges, inflow/outflow, time-to-empty, retention, 48 h level trends |
@@ -26,11 +27,23 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 | **Demand Forecast** | Holt-Winters (weekly season) with back-test vs seasonal-naive, 90 % intervals, what-ifs; 15-year demand vs capacity planning |
 | **Alarms & Events** | Active and historical alarms, severity filters, acknowledgement, event log |
 
+## Teaching with AquaTwin
+
+- **Students** start at `/learn`. Three right answers out of four complete a lesson, and the page remembers where to continue.
+- **Teachers** can share a direct link to any lesson (`/learn/pumps`) or exercise (`/simulation?exercise=heat-wave`).
+  Exercises always start at the same simulated time with the same random seed, so everyone gets the same numbers.
+- Every asset and analytics page links to the lesson that explains it.
+- Progress stays in the student's browser (local storage). There are no accounts and nothing is sent anywhere, so a
+  teacher cannot see results centrally.
+
+To add content, edit `src/learn/`: `catalog.js` (order, titles, page links), `lessons.jsx` (text), `models.jsx`
+(interactive models), `quizzes.js`, `exercises.js` and `glossary.js`.
+
 ## Install as an app
 
 AquaTwin is a Progressive Web App. On Android (Chrome) use **Install app** from the menu or the install prompt; on
 iPhone/iPad (Safari) use **Share → Add to Home Screen**. It then opens full screen in its own window (standalone, no
-browser bar), with its own icon, splash colours and shortcuts to the Network Twin, Scenario Lab and Alarms.
+browser bar), with its own icon, splash colours and shortcuts to the Learning Center, Network Twin, Simulation Center and Alarms.
 
 - `public/manifest.webmanifest`: name, icons (incl. maskable), `display: standalone`, theme colours, shortcuts
 - `public/sw.js`: caches the app shell and every build asset (listed at build time by `vite.config.js`), so the app
@@ -39,8 +52,8 @@ browser bar), with its own icon, splash colours and shortcuts to the Network Twi
 
 ## Look and feel
 
-- Overview hero backdrop: a treatment-plant photo (`public/images/overview-plant.webp`, supplied by the project owner)
-  under a theme-aware veil so the header and KPI cards stay readable
+- Overview opens with a status line and four headline figures over a treatment-plant photo
+  (`public/images/overview-plant.webp`, supplied by the project owner), then network health, the live network and alarms
 - Map and pages are linked both ways: clicking any plant, station, reservoir, district or pipe on the map shows its
   description with an "Open … page" button that lands on that asset, and every asset page has "Show on map", which
   opens the Network Twin zoomed to it
@@ -71,6 +84,7 @@ The engine lives in `src/sim/` and has no UI dependencies.
 ```
 src/
   sim/          network data, hydraulics, demand, engine, analytics, forecasting, React context
+  learn/        lessons, interactive models, quizzes, exercises, glossary, progress
   components/   layout, charts, UI primitives, animated network map and inspector
   pages/        one file per module
   styles/       design system

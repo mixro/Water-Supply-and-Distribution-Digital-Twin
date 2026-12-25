@@ -1,3 +1,5 @@
+.netmap-scroll { overflow-x: auto; border-radius: 10px; -webkit-overflow-scrolling: touch; }
+.twin-view > .seg { align-self: flex-start; }
 .netmap { width: 100%; display: block; border-radius: 10px; user-select: none; }
 .netmap .map-label { font-size: 11px; letter-spacing: 0.3em; fill: #2f6a96; font-weight: 600; text-anchor: middle; }
 .netmap .map-label.river { font-size: 9px; fill: #2b5d85; }

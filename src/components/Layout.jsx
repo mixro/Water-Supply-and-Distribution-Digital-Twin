@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
-import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon, X, LayoutGrid } from 'lucide-react';
+import { NavLink, Outlet, useLocation, useNavigationType, Link } from 'react-router-dom';
+import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon, X, LayoutGrid, GraduationCap, ArrowRight } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext.jsx';
 import Logo from './Logo.jsx';
 import LiveTicker from './LiveTicker.jsx';
 import { NAV, TITLES } from './nav.js';
+import { lessonForPage } from '../learn/catalog.js';
 import { useSim, SPEEDS } from '../sim/SimulationContext.jsx';
 import { fmtTime, fmtDate } from '../sim/time.js';
 
@@ -16,6 +17,11 @@ export default function Layout() {
   const loc = useLocation();
   const bnRef = useRef(null);
   useEffect(() => setOpen(false), [loc.pathname]);
+  // a newly opened page starts at the top; going back keeps the browser's own position
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType !== 'POP') window.scrollTo(0, 0);
+  }, [loc.pathname]);
   // keep the current page's icon in view in the scrolling bottom bar
   useEffect(() => {
     const el = bnRef.current?.querySelector('a.active');
@@ -23,6 +29,7 @@ export default function Layout() {
   }, [loc.pathname]);
 
   const base = '/' + (loc.pathname.split('/')[1] ?? '');
+  const lesson = lessonForPage(base);
   const title = TITLES[base] ?? 'AquaTwin';
   useEffect(() => {
     document.title = `${title} · AquaTwin`;
@@ -84,7 +91,7 @@ export default function Layout() {
           <div className="page-title">{title}</div>
           <span className="sim-pill hide-sm">Simulated data</span>
           {sim.scenario.label && (
-            <Link to="/scenarios" className="scenario-pill hide-sm" title={sim.scenario.label}>
+            <Link to="/simulation" className="scenario-pill hide-sm" title={sim.scenario.label}>
               Scenario: {sim.scenario.label}
             </Link>
           )}
@@ -126,6 +133,11 @@ export default function Layout() {
         </header>
         <LiveTicker />
         <main className="content page-enter" key={base}>
+          {lesson && (
+            <Link to={`/learn/${lesson.id}`} className="lesson-hint">
+              <GraduationCap /> <span>Learn how this works: <strong>Lesson {lesson.n}, {lesson.title}</strong></span> <ArrowRight />
+            </Link>
+          )}
           <Outlet />
         </main>
         <nav className="bottom-nav" aria-label="Quick navigation">

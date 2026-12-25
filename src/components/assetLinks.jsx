@@ -18,7 +18,10 @@ export const detailsHref = (id) => {
   const k = assetKind(id);
   return k ? `${k.path}?asset=${encodeURIComponent(id)}#asset-detail` : '/';
 };
-export const mapHref = (id) => `/network?focus=${encodeURIComponent(id)}`;
+/** Network Twin with an asset selected, on the default (schematic) view. */
+export const twinHref = (id) => `/network?focus=${encodeURIComponent(id)}`;
+/** The same, on the geographic map and zoomed to the asset. */
+export const mapHref = (id) => `${twinHref(id)}&view=map`;
 
 const nameOf = (id) => byId[id]?.short ?? byId[id]?.name ?? id;
 
