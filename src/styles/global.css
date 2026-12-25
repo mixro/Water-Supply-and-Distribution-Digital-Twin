@@ -760,6 +760,26 @@ table.t tbody tr { transition: background 0.2s; }
 .quiz-why.wrong strong { color: var(--crit-text); }
 .quiz-foot { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); justify-content: space-between; min-height: 47px; }
 
+.quiz-option.picked { border-color: var(--water); box-shadow: 0 0 0 1px var(--water) inset; }
+fieldset.plain { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.plain:disabled { opacity: 0.6; }
+.scenario-card:disabled { cursor: default; }
+.exercise-panel { border-color: color-mix(in srgb, var(--water) 45%, var(--border)); }
+#exercise { scroll-margin-top: calc(var(--topbar-h) + 44px); }
+.exercise-brief { margin: 0 0 18px; font-size: 15px; line-height: 1.65; color: var(--text-2); max-width: 78ch; }
+.exercise-discuss { display: flex; gap: 10px; margin: 20px 0 0; padding: 12px 14px; border-radius: 9px; background: var(--panel-2); font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.exercise-discuss svg { width: 17px; height: 17px; flex: none; margin-top: 3px; color: var(--info-text); }
+.exercise-actions { margin-top: 20px; }
+.goals + div > .quiz-why { margin-top: 16px; }
+.goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: 620px; }
+.goals li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2); font-size: 14px; }
+.goals li .mono { margin-left: auto; color: var(--text-2); text-align: right; }
+.goals svg { width: 17px; height: 17px; flex: none; color: var(--muted); }
+.goals .ok { border-color: color-mix(in srgb, var(--good) 60%, var(--border)); }
+.goals .ok svg { color: var(--good-text); }
+.goals .no { border-color: color-mix(in srgb, var(--crit) 60%, var(--border)); }
+.goals .no svg { color: var(--crit-text); }
+
 @media (max-width: 760px) {
   .quiz-options { grid-template-columns: 1fr; }
   .model-body { grid-template-columns: 1fr; }

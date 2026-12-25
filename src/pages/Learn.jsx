@@ -4,9 +4,11 @@ import { ArrowRight, BookOpen, CircleCheck, Clock, RotateCcw, GraduationCap, Fla
 import { IconTile, Meter, PageIntro, Tabs } from '../components/ui.jsx';
 import { LESSONS, MODULES, lessonById } from '../learn/lessons.jsx';
 import { GLOSSARY } from '../learn/glossary.js';
+import { ExerciseGrid } from '../learn/ExercisePanel.jsx';
+import { EXERCISES } from '../learn/exercises.js';
 import { resetProgress, useProgress } from '../learn/progress.js';
 
-const TABS = [{ id: 'lessons', label: 'Lessons' }, { id: 'glossary', label: 'Glossary' }];
+const TABS = [{ id: 'lessons', label: 'Lessons' }, { id: 'exercises', label: 'Exercises' }, { id: 'glossary', label: 'Glossary' }];
 
 function LessonCard({ lesson, n, done }) {
   return (
@@ -67,7 +69,7 @@ function Glossary() {
 export default function Learn() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'lessons';
-  const { lessonDone, any } = useProgress();
+  const { lessonDone, exerciseDone, any } = useProgress();
   const [confirming, setConfirming] = useState(false);
   const total = LESSONS.reduce((a, l) => a + l.minutes, 0);
   const done = LESSONS.filter((l) => lessonDone(l.id)).length;
@@ -91,7 +93,7 @@ export default function Learn() {
           </p>
           <div className="learn-progress">
             <Meter value={done} max={LESSONS.length} />
-            <span className="small">{done} of {LESSONS.length} lessons complete</span>
+            <span className="small">{done} of {LESSONS.length} lessons · {EXERCISES.filter((e) => exerciseDone(e.id)).length} of {EXERCISES.length} exercises</span>
           </div>
         </div>
         <div className="row wrap">
@@ -101,7 +103,7 @@ export default function Learn() {
       </div>
 
       <Tabs tabs={TABS} value={tab} onChange={(id) => setParams(id === 'lessons' ? {} : { tab: id }, { replace: true })} />
-      {tab === 'lessons' ? <Lessons /> : <Glossary />}
+      {tab === 'lessons' ? <Lessons /> : tab === 'exercises' ? <ExerciseGrid /> : <Glossary />}
 
       <div className="row wrap small muted">
         <span>Progress is saved in this browser only.</span>

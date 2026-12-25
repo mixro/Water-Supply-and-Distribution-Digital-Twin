@@ -6,6 +6,8 @@ import { Card, PageIntro } from '../components/ui.jsx';
 import { Readouts } from '../learn/parts.jsx';
 import { LESSONS, MODULES, lessonById } from '../learn/lessons.jsx';
 import Quiz from '../learn/Quiz.jsx';
+import { ExerciseGrid } from '../learn/ExercisePanel.jsx';
+import { exercisesForLesson } from '../learn/exercises.js';
 import { useProgress } from '../learn/progress.js';
 import NotFound from './NotFound.jsx';
 
@@ -23,6 +25,7 @@ function LivePanel({ lesson }) {
 function LessonBody({ lesson }) {
   const { lessonDone } = useProgress();
   const i = LESSONS.indexOf(lesson);
+  const practice = exercisesForLesson(lesson.id);
   const prev = LESSONS[i - 1];
   const next = LESSONS[i + 1];
   const part = MODULES.findIndex((m) => m.id === lesson.module);
@@ -51,6 +54,12 @@ function LessonBody({ lesson }) {
             <ul className="ticks">{lesson.takeaways.map((o) => <li key={o}><Check /> {o}</li>)}</ul>
           </Card>
           <Quiz lessonId={lesson.id} />
+          {practice.length > 0 && (
+            <section className="col" style={{ gap: 12 }}>
+              <h2 className="module-title">Put it into practice</h2>
+              <ExerciseGrid items={practice} />
+            </section>
+          )}
           <nav className="lesson-nav" aria-label="Lesson navigation">
             {prev ? <Link to={`/learn/${prev.id}`} className="btn"><ArrowLeft /> {prev.title}</Link> : <span />}
             {next ? <Link to={`/learn/${next.id}`} className="btn primary">{next.title} <ArrowRight /></Link> : <Link to="/simulation" className="btn primary">Simulation Center <ArrowRight /></Link>}
@@ -76,7 +85,10 @@ function LessonBody({ lesson }) {
 export default function Lesson() {
   const { lessonId } = useParams();
   const lesson = lessonById[lessonId];
-  useEffect(() => window.scrollTo(0, 0), [lessonId]);
+  // braces matter: newer browsers return a promise from scrollTo, which React would take for a clean-up function
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [lessonId]);
   useEffect(() => {
     if (lesson) document.title = `${lesson.title} · AquaTwin`;
   }, [lesson]);
