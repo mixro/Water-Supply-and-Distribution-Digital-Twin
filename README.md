@@ -13,7 +13,7 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 
 | Module | What it shows |
 |---|---|
-| **Overview** | KPIs (24 h kWh/m³, production, consumption, NRW, storage, MW, cost, alarms), live mini-map, supply/demand and energy trends, DMA status, event log |
+| **Overview** | Network status, headline figures (delivered, kWh/m³, NRW, energy cost), health of production, storage, pressure and leaks, live network, alarms that need attention, supply/demand and energy trends, DMA status, event log |
 | **Network Twin** | Opens on an animated schematic, with a switch to a geographic Leaflet map (dark, streets or satellite basemap) that places assets at approximate real positions across Dar es Salaam and the Coast Region. Animated flow: droplet speed follows modelled pipe velocity and droplet count follows flow; spinning pump impellers, live tank levels, pressure halos, leak markers, asset inspector with pump overrides and leak injection; embedded energy per m³ by district |
 | **Learning Center** | Ten lessons in three parts, each with objectives, worked examples, an interactive model, live readings from the twin and a four-question quiz; ten linked exercises; a searchable glossary; progress saved in the browser |
 | **Simulation Center** | **Guided exercises:** predict an outcome or meet a set of goals, then check it against the simulation. **Free simulation:** 11 stackable scenarios with adjustable parameters: pumping station failure, grid power outage, trunk main burst, distribution burst, drought, heat wave, population growth, leakage reduction, pressure management (PRVs), pump refurbishment and tariff change. Runs a 24/48 h what-if (baseline vs scenario from the same state and seed, in a Web Worker) comparing kWh/m³, energy cost, delivered and unserved demand, losses, NRW, pressure, storage and alarms, with charts and key findings; or applies the scenario to the live twin |
@@ -52,8 +52,8 @@ browser bar), with its own icon, splash colours and shortcuts to the Learning Ce
 
 ## Look and feel
 
-- Overview hero backdrop: a treatment-plant photo (`public/images/overview-plant.webp`, supplied by the project owner)
-  under a theme-aware veil so the header and KPI cards stay readable
+- Overview opens with a status line and four headline figures over a treatment-plant photo
+  (`public/images/overview-plant.webp`, supplied by the project owner), then network health, the live network and alarms
 - Map and pages are linked both ways: clicking any plant, station, reservoir, district or pipe on the map shows its
   description with an "Open … page" button that lands on that asset, and every asset page has "Show on map", which
   opens the Network Twin zoomed to it

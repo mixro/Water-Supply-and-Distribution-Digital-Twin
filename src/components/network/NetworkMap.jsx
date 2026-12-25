@@ -94,6 +94,7 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
   };
 
   return (
+    <div className="netmap-scroll">
     <svg
       className="netmap"
       viewBox={`0 0 ${MAP.width} ${MAP.height}`}
@@ -300,5 +301,6 @@ export default function NetworkMap({ sim, selected, onSelect, layers = {}, heigh
         );
       })}
     </svg>
+    </div>
   );
 }

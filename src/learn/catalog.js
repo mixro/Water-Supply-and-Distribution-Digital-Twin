@@ -13,11 +13,11 @@ export const CATALOG = [
 ];
 
 // pages that share a lesson with another page
-const ALSO = { '/': 'water-journey', '/alarms': 'digital-twins' };
+const ALSO = { '/alarms': 'digital-twins' };
 
 /** The lesson that explains a platform page, with its number, or null. */
 export function lessonForPage(path) {
-  if (path === '/simulation') return null; // the Simulation Center links its own lessons
+  if (path === '/simulation') return null; // the Simulation Center links its own lessons, and the Overview its first one
   const i = CATALOG.findIndex((l) => l.page === path || l.id === ALSO[path]);
   return i < 0 ? null : { ...CATALOG[i], n: i + 1 };
 }

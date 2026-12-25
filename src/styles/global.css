@@ -212,6 +212,9 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 }
 .topbar .page-title { font-size: 16px; font-weight: 600; }
 .topbar .spacer { flex: 1; }
+.topbar > .seg, .topbar > .btn, .topbar > .row, .topbar > .page-title, .sim-pill { flex: none; white-space: nowrap; }
+.topbar .scenario-pill { flex: 0 1 auto; min-width: 60px; display: block; }
+@media (max-width: 1400px) { .topbar .sim-pill:has(+ .scenario-pill) { display: none; } }
 .menu-btn { display: none; }
 .content { position: relative; padding: 22px; display: flex; flex-direction: column; gap: 18px; max-width: 1680px; width: 100%; }
 
@@ -519,31 +522,71 @@ table.t tbody tr { transition: background 0.2s; }
 .asset-flash { animation: asset-flash 1.6s ease-out; }
 @keyframes asset-flash { 0% { box-shadow: 0 0 0 0 var(--water-glow); } 30% { box-shadow: 0 0 0 6px var(--water-glow); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
-/* ---------- overview backdrop (treatment plant photo supplied by the project owner) ---------- */
-.overview-backdrop {
-  position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 380px; pointer-events: none;
-  background-image:
-    linear-gradient(90deg, var(--hero-veil-strong) 0%, var(--hero-veil) 45%, var(--hero-veil-soft) 100%),
-    url('/images/overview-plant.webp');
-  background-size: cover, cover; background-position: center, center 55%; background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
-          mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
-  animation: backdrop-in 1.2s ease-out both;
+/* ---------- overview (treatment plant photo supplied by the project owner) ---------- */
+/* the photo sits under a dark veil in both themes, so white text on it always has contrast */
+.ov-hero {
+  position: relative; overflow: hidden; border-radius: 16px; color: #fff; padding: 26px 28px 0;
+  background: linear-gradient(90deg, rgba(5, 18, 34, 0.93) 0%, rgba(5, 22, 42, 0.8) 50%, rgba(5, 26, 48, 0.5) 100%), url('/images/overview-plant.webp') center 55% / cover no-repeat #06182b;
 }
-:root { --hero-veil-strong: rgba(7, 16, 29, 0.9); --hero-veil: rgba(7, 16, 29, 0.6); --hero-veil-soft: rgba(7, 16, 29, 0.3); }
-:root[data-theme="light"] { --hero-veil-strong: rgba(238, 243, 248, 0.94); --hero-veil: rgba(238, 243, 248, 0.7); --hero-veil-soft: rgba(238, 243, 248, 0.35); }
-:root[data-theme="light"] .overview-backdrop {
-  background-image:
-    linear-gradient(90deg, var(--hero-veil-strong) 0%, var(--hero-veil) 45%, var(--hero-veil-soft) 100%),
-    url('/images/overview-plant.webp');
+.ov-hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 28px; flex-wrap: wrap; }
+.ov-hero h1 { font-size: 30px; margin-top: 12px; letter-spacing: -0.02em; }
+.ov-hero p { margin: 6px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.82); }
+.ov-state { display: inline-block; }
+.ov-state .badge { font-size: 12.5px; padding: 4px 11px; background: rgba(4, 14, 27, 0.75); }
+.ov-state .badge.good { color: #6ee17d; }
+.ov-state .badge.warn { color: #fcd06a; }
+.ov-state .badge.crit { color: #ff9a9a; }
+.ov-actions .btn { height: 36px; }
+.ov-actions .btn:not(.primary) { background: rgba(4, 14, 27, 0.6); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+.ov-actions .btn:not(.primary):hover { background: rgba(4, 14, 27, 0.85); border-color: rgba(255, 255, 255, 0.5); }
+.ov-actions .btn:hover { text-decoration: none; }
+.ov-headlines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 28px -28px 0; border-top: 1px solid rgba(255, 255, 255, 0.16); background: rgba(4, 14, 27, 0.55); }
+.headline { display: flex; flex-direction: column; gap: 3px; padding: 16px 20px 18px 28px; min-width: 0; }
+.headline + .headline { border-left: 1px solid rgba(255, 255, 255, 0.14); }
+.headline-label { font-size: 13px; color: rgba(255, 255, 255, 0.85); }
+.headline strong { font-size: 27px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.headline small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: rgba(255, 255, 255, 0.75); }
+.headline-note { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.headline svg { margin-top: 8px; max-width: 100%; }
+.ov-hero .live-value.up, .ov-hero .live-value.down, .ov-tile .live-value.up, .ov-tile .live-value.down { color: inherit; text-shadow: none; }
+
+.ov-health { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ov-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; color: inherit; }
+.ov-tile:hover { text-decoration: none; border-color: var(--water); }
+.ov-tile-title { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.ov-tile > strong { margin-top: 6px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.ov-tile > strong small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.ov-tile-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.ov-side { gap: 18px; }
+.ov-tanks { flex: 1; display: flex; flex-direction: column; }
+.ov-tanks .card-b { flex: 1; }
+.ov-tanks .card-b > .col { height: 100%; justify-content: space-between; }
+.ov-alarms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ov-alarms li { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.ov-alarms li .badge { justify-self: start; }
+.ov-alarms li > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+.ov-section { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.ov-section > h2 { font-size: 17px; }
+@media (max-width: 1280px) { .ov-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) {
+  .ov-health, .ov-headlines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .headline:nth-child(3) { border-left: 0; }
+  .headline:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, 0.14); }
 }
-.content > :not(.overview-backdrop) { position: relative; z-index: 1; }
-.overview-backdrop + .page-intro { min-height: 210px; align-items: center !important; padding: 18px 0 26px; }
-.overview-backdrop + .page-intro h1 { font-size: 30px !important; letter-spacing: -0.01em; }
-.overview-backdrop + .page-intro p { max-width: 620px; font-size: 15px; color: var(--text-2); }
-@media (max-width: 760px) { .overview-backdrop { height: 300px; } .overview-backdrop + .page-intro { min-height: 0; padding: 8px 0 14px; } .overview-backdrop + .page-intro h1 { font-size: 24px !important; } }
-@keyframes backdrop-in { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .overview-backdrop { animation: none; } }
+@media (max-width: 760px) {
+  .ov-side { grid-template-columns: 1fr; gap: 14px; }
+  .ov-hero { padding: 18px 16px 0; border-radius: 14px; }
+  .ov-hero h1 { font-size: 24px; }
+  .ov-headlines { margin: 20px -16px 0; }
+  .headline { padding: 12px 10px 14px 16px; }
+  .headline strong { font-size: 21px; }
+  .headline-label { font-size: 12px; }
+  .ov-actions { width: 100%; gap: 8px; }
+  .ov-actions .btn { flex: 1 1 auto; }
+  .ov-health { gap: 10px; }
+  .ov-tile { padding: 12px; }
+  .ov-tile > strong { font-size: 21px; }
+}
 
 /* ---------- mobile & tablet ---------- */
 .bottom-nav, .drawer-controls, .drawer-close, .mobile-actionbar { display: none; }
@@ -637,12 +680,11 @@ table.t tbody tr { transition: background 0.2s; }
 
   .pump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .geomap { height: 440px !important; }
-  .netmap-wrap, .netmap { max-height: 70vh; }
+  .netmap { width: 720px; } /* readable labels: the schematic scrolls sideways */
   .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .page-intro > .row, .page-intro > .row > * { max-width: 100%; min-width: 0; }
   .seg button { white-space: nowrap; flex: none; }
   .scenario-pill { max-width: 140px; }
-  .overview-backdrop + .page-intro h1 { font-size: 22px !important; }
 }
 
 @media (max-width: 380px) {

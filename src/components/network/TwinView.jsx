@@ -22,7 +22,7 @@ export function ViewSwitch({ value, onChange }) {
 export default function TwinView({ sim, layers, onSelect, height = 460 }) {
   const [view, setView] = useState(DEFAULT_VIEW);
   return (
-    <div className="col">
+    <div className="col twin-view">
       <ViewSwitch value={view} onChange={setView} />
       {view === 'map' ? <GeoMap sim={sim} onSelect={onSelect} layers={layers} height={height} /> : <NetworkMap sim={sim} onSelect={onSelect} layers={layers} />}
     </div>

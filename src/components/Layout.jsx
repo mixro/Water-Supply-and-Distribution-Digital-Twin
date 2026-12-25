@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigationType, Link } from 'react-router-dom';
 import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon, X, LayoutGrid, GraduationCap, ArrowRight } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext.jsx';
 import Logo from './Logo.jsx';
@@ -17,6 +17,11 @@ export default function Layout() {
   const loc = useLocation();
   const bnRef = useRef(null);
   useEffect(() => setOpen(false), [loc.pathname]);
+  // a newly opened page starts at the top; going back keeps the browser's own position
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType !== 'POP') window.scrollTo(0, 0);
+  }, [loc.pathname]);
   // keep the current page's icon in view in the scrolling bottom bar
   useEffect(() => {
     const el = bnRef.current?.querySelector('a.active');
