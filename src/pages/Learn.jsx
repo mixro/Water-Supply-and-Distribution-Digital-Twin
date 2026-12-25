@@ -79,8 +79,8 @@ export default function Learn() {
   return (
     <>
       <PageIntro title="Learning center" icon={GraduationCap}>
-        Learn how a city gets its water, using the live digital twin as your classroom. Each lesson explains one idea, lets
-        you experiment with it, and then sends you to the matching part of the network to see it working.
+        Learn how a city gets its water. Each lesson explains one idea, lets you experiment with it, and then shows it
+        working in the live digital twin.
       </PageIntro>
 
       <div className="card learn-hero">

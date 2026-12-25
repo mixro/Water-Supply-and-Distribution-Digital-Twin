@@ -201,9 +201,9 @@ export default function Overview() {
       <div className="grid g-main-side">
         <Card icon="zone" title="District metered areas" sub="Inlet flow and critical-point pressure" right={<Link to="/monitoring" className="small">Monitoring</Link>} flush>
           <div className="table-wrap">
-            <table className="t">
+            <table className="t district-table">
               <thead>
-                <tr><th>DMA</th><th>Fed from</th><th className="num">Inflow m³/h</th><th className="num">Pressure m</th><th className="num">Losses</th><th>Status</th></tr>
+                <tr><th>DMA</th><th className="hide-phone">Fed from</th><th className="num">Inflow m³/h</th><th className="num">Pressure m</th><th className="num hide-phone">Losses</th><th>Status</th></tr>
               </thead>
               <tbody>
                 {zones.map((z) => {
@@ -213,10 +213,10 @@ export default function Overview() {
                   return (
                     <tr key={z.id}>
                       <td><span className="cell-icon"><AssetIcon id={z.id} size={16} />{z.name}</span></td>
-                      <td className="muted">{byId[z.reservoir].short}</td>
+                      <td className="muted hide-phone">{byId[z.reservoir].short}</td>
                       <td className="num">{f0(zs.meterFlow)}</td>
                       <td className="num">{f1(zs.meterPressure)}</td>
-                      <td className="num">{f0(((zs.leakage + zs.burst) / zs.inflow) * 100)} %</td>
+                      <td className="num hide-phone">{f0(((zs.leakage + zs.burst) / zs.inflow) * 100)} %</td>
                       <td>{leak ? <Status kind="crit">Leak alarm</Status> : <Status kind={kind}>{label}</Status>}</td>
                     </tr>
                   );

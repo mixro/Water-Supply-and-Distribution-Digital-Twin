@@ -172,9 +172,9 @@ export default function Stations() {
               <div className="tiny muted">Starts <span className="mono" style={{ color: 'var(--text)' }}>{f0(p.starts)}</span></div>
               <div className="tiny muted">Vibration <span className="mono" style={{ color: p.vibration > 4.5 ? 'var(--warn)' : 'var(--text)' }}>{f2(p.vibration)} mm/s</span></div>
               <div className="tiny muted">Bearing temp <span className="mono" style={{ color: p.bearingTemp > 75 ? 'var(--warn)' : 'var(--text)' }}>{f1(p.bearingTemp)} °C</span></div>
-              <div className="seg" style={{ marginTop: 4 }}>
+              <div className="seg mode-seg" style={{ marginTop: 4 }}>
                 {['auto', 'on', 'off'].map((m) => (
-                  <button key={m} className={p.mode === m ? 'on' : ''} style={{ height: 26, fontSize: 11, flex: 1 }} onClick={() => actions.setPumpMode(id, p.id, m)}>
+                  <button key={m} className={p.mode === m ? 'on' : ''} onClick={() => actions.setPumpMode(id, p.id, m)}>
                     {m.toUpperCase()}
                   </button>
                 ))}

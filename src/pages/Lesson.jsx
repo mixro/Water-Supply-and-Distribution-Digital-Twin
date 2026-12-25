@@ -63,6 +63,7 @@ function LessonBody({ lesson }) {
           <nav className="lesson-nav" aria-label="Lesson navigation">
             {prev ? <Link to={`/learn/${prev.id}`} className="btn"><ArrowLeft /> {prev.title}</Link> : <span />}
             {next ? <Link to={`/learn/${next.id}`} className="btn primary">{next.title} <ArrowRight /></Link> : <Link to="/simulation" className="btn primary">Simulation Center <ArrowRight /></Link>}
+            <Link to="/learn" className="btn ghost only-phone">All lessons</Link>
           </nav>
         </div>
 
