@@ -2,6 +2,7 @@
 // readings from the live twin, the page to explore, and the takeaways.
 import { headloss, velocity, hydraulicPowerKw, electricalPowerKw } from '../sim/hydraulics.js';
 import { byId, zones, plants, DIURNAL } from '../sim/network.js';
+import { CATALOG } from './catalog.js';
 import { Eq, Example, Practice } from './parts.jsx';
 import {
   JourneyModel, TreatmentModel, TankModel, PipeModel, PumpModel, PressureModel, EnergyModel, LeakageModel, DemandModel, DetectionModel,
@@ -20,10 +21,9 @@ export const MODULES = [
   { id: 'operations', title: 'Running the network well', text: 'Energy, losses, demand and the digital twin itself.' },
 ];
 
-export const LESSONS = [
+const CONTENT = [
   {
-    id: 'water-journey', module: 'path', level: 'Beginner', minutes: 10, icon: 'zone', page: '/network', pageLabel: 'Network Twin',
-    title: 'The journey of water',
+    id: 'water-journey', module: 'path', level: 'Beginner', minutes: 10, icon: 'zone',
     summary: 'Follow one drop from the river to a kitchen tap, and meet the digital twin.',
     objectives: ['Name the six stages of a water supply system in order', 'Explain what each stage adds', 'Say what a digital twin is and what it is for'],
     live: (s) => [['Produced', f0(s.totals.production), 'm³/h'], ['Reaching customers', f0(s.totals.consumption), 'm³/h'], ['Lost on the way', f0(s.totals.losses), 'm³/h']],
@@ -50,8 +50,7 @@ export const LESSONS = [
     takeaways: ['Source, treatment, pumping, storage, distribution, customer.', 'Storage buys time when something upstream fails.', 'A digital twin compares expected with measured, and lets you test ideas safely.'],
   },
   {
-    id: 'treatment', module: 'path', level: 'Beginner', minutes: 12, icon: 'plant', page: '/plants', pageLabel: 'Treatment Plants',
-    title: 'Making water safe',
+    id: 'treatment', module: 'path', level: 'Beginner', minutes: 12, icon: 'plant',
     summary: 'Coagulation, settling, filtration and chlorination, and why the order matters.',
     objectives: ['Describe the main steps of conventional treatment', 'Explain why water must be clear before it is chlorinated', 'Calculate a simple chlorine contact value'],
     live: (s) => [['River cloudiness', f0(s.plants['WTP-RC'].rawTurbidity), 'NTU'], ['After treatment', f2(s.plants['WTP-RC'].turbidity), 'NTU'], ['Chlorine', f2(s.plants['WTP-RC'].chlorine), 'mg/L']],
@@ -79,8 +78,7 @@ export const LESSONS = [
     takeaways: ['Remove particles first, then disinfect.', 'Aim for less than 1 NTU before chlorination.', 'Dirtier river water needs more coagulant, so storms make treatment harder and dearer.'],
   },
   {
-    id: 'storage', module: 'path', level: 'Beginner', minutes: 10, icon: 'reservoir', page: '/reservoirs', pageLabel: 'Reservoirs & Tanks',
-    title: 'Why we store water',
+    id: 'storage', module: 'path', level: 'Beginner', minutes: 10, icon: 'reservoir',
     summary: 'Reservoirs balance steady pumping against demand that rises and falls all day.',
     objectives: ['Give three reasons for storing treated water', 'Use a mass balance to predict a tank level', 'Estimate how long a tank will last'],
     live: (s) => [['Storage in use', f0((s.totals.storage / s.totals.storageCap) * 100), '%'], ['Chuo Kikuu in', f0(s.reservoirs['R-UNI'].inflow), 'm³/h'], ['Chuo Kikuu out', f0(s.reservoirs['R-UNI'].outflow), 'm³/h']],
@@ -106,8 +104,7 @@ export const LESSONS = [
     takeaways: ['Tank level = the running total of inflow minus outflow.', 'Time to empty = volume ÷ (outflow − inflow).', 'Turn the water over daily, but keep an emergency reserve.'],
   },
   {
-    id: 'pipes', module: 'hydraulics', level: 'Intermediate', minutes: 15, icon: 'pipe', page: '/pipelines', pageLabel: 'Pipeline Network',
-    title: 'Pipes and head loss',
+    id: 'pipes', module: 'hydraulics', level: 'Intermediate', minutes: 15, icon: 'pipe',
     summary: 'Friction takes energy from moving water. Diameter matters far more than you expect.',
     objectives: ['Explain head and head loss in metres of water', 'Use the Hazen–Williams equation', 'Predict how flow and diameter change friction'],
     live: (s) => [['Trunk main flow', f0(s.pipelines['PL-01'].flow), 'm³/h'], ['Velocity', f2(s.pipelines['PL-01'].velocity), 'm/s'], ['Head loss', f1(s.pipelines['PL-01'].headloss), 'm']],
@@ -136,8 +133,7 @@ export const LESSONS = [
     takeaways: ['Head loss grows with nearly the square of flow.', 'Diameter is the strongest lever: a slightly bigger pipe cuts friction sharply.', 'Rough, old pipes waste pumping energy.'],
   },
   {
-    id: 'pumps', module: 'hydraulics', level: 'Intermediate', minutes: 15, icon: 'pump', page: '/stations', pageLabel: 'Pumping Stations',
-    title: 'Pumps and operating points',
+    id: 'pumps', module: 'hydraulics', level: 'Intermediate', minutes: 15, icon: 'pump',
     summary: 'Why a pump delivers what the pipeline allows, not what the label says.',
     objectives: ['Read a pump curve and a system curve', 'Find the operating point and explain why it moves', 'Explain why running at best efficiency saves money'],
     live: (s) => [['Ruvu Juu flow', f0(s.stations['PS-RJ'].flow), 'm³/h'], ['Head', f0(s.stations['PS-RJ'].head), 'm'], ['Efficiency', f0(s.stations['PS-RJ'].eta * 100), '%']],
@@ -161,8 +157,7 @@ export const LESSONS = [
     takeaways: ['The operating point is where the pump curve meets the system curve.', 'Extra pumps in parallel give smaller and smaller gains.', 'Run near the best efficiency point, and slow down rather than throttle.'],
   },
   {
-    id: 'pressure', module: 'hydraulics', level: 'Intermediate', minutes: 12, icon: 'sensor', page: '/monitoring', pageLabel: 'Pressure & Flow',
-    title: 'Pressure at the tap',
+    id: 'pressure', module: 'hydraulics', level: 'Intermediate', minutes: 12, icon: 'sensor',
     summary: 'How height and friction decide whether water reaches the top floor.',
     objectives: ['Calculate pressure from levels and head loss', 'Explain why pressure falls at busy times', 'Describe a district metered area'],
     live: (s) => [['Lowest district pressure', f1(s.totals.minPressure), 'm'], ['Kinondoni', f1(s.zones['Z-KIN'].pressure), 'm'], ['Kigamboni', f1(s.zones['Z-KGB'].pressure), 'm']],
@@ -184,8 +179,7 @@ export const LESSONS = [
     takeaways: ['10 m of water is about 1 bar.', 'Pressure falls when flow rises, because friction takes a bigger share.', 'Customers on high ground are the first to lose supply.'],
   },
   {
-    id: 'energy', module: 'operations', level: 'Intermediate', minutes: 12, icon: 'energy', page: '/energy', pageLabel: 'Energy & kWh/m³',
-    title: 'Energy per cubic metre',
+    id: 'energy', module: 'operations', level: 'Intermediate', minutes: 12, icon: 'energy',
     summary: 'The single number that ties pumping, efficiency and leakage together.',
     objectives: ['Calculate pumping power', 'Explain what kWh/m³ delivered measures', 'Compare three ways to reduce it'],
     live: (s) => [['Right now', f2(s.totals.kwhPerM3), 'kWh/m³'], ['Electrical load', f1(s.totals.totalKw / 1000), 'MW'], ['Tariff band', s.totals.tariff.name, '']],
@@ -208,8 +202,7 @@ export const LESSONS = [
     takeaways: ['About 0.27 kWh lifts 1 m³ by 100 m in a perfect pump. Real pumps need more.', 'Leakage wastes energy as well as water.', 'Shifting pumping off-peak saves cost, not necessarily energy.'],
   },
   {
-    id: 'leakage', module: 'operations', level: 'Intermediate', minutes: 15, icon: 'leak', page: '/leakage', pageLabel: 'Leakage Detection',
-    title: 'Leakage and lost water',
+    id: 'leakage', module: 'operations', level: 'Intermediate', minutes: 15, icon: 'leak',
     summary: 'Where water disappears, how it is found, and what reduces it.',
     objectives: ['Define non-revenue water and split it into its parts', 'Explain how pressure drives leakage', 'Describe two ways to detect a hidden leak'],
     live: (s) => [['Non-revenue water', f1(s.rolling.nrwPct), '%'], ['Losing now', f0(s.totals.losses), 'm³/h'], ['Open leaks', f0(s.totals.activeLeaks), '']],
@@ -241,8 +234,7 @@ export const LESSONS = [
     takeaways: ['NRW = real losses + apparent losses + unbilled authorised use.', 'Lower pressure means less leakage and fewer bursts.', 'Volume lost = leak rate × run time, so finding leaks quickly matters as much as fixing them.'],
   },
   {
-    id: 'demand', module: 'operations', level: 'Intermediate', minutes: 12, icon: 'zone', page: '/forecast', pageLabel: 'Demand Forecast',
-    title: 'Demand and forecasting',
+    id: 'demand', module: 'operations', level: 'Intermediate', minutes: 12, icon: 'zone',
     summary: 'How much water people use, when they use it, and how to plan for growth.',
     objectives: ['Estimate demand from population and use per person', 'Explain daily peaks and the peak factor', 'Tell short-term forecasting from long-term planning'],
     live: (s) => [['Demand now', f0(s.totals.consumption), 'm³/h'], ['Temperature', f0(s.totals.temperature), '°C'], ['Delivered today', compact(s.today?.delivered ?? 0), 'm³']],
@@ -265,8 +257,7 @@ export const LESSONS = [
     takeaways: ['Average demand = people × use per person.', 'Design for the peak hour, not the average.', 'At 4.5 % growth a year, demand doubles in about 16 years.'],
   },
   {
-    id: 'digital-twins', module: 'operations', level: 'Advanced', minutes: 15, icon: 'sensor', page: '/simulation', pageLabel: 'Simulation Center',
-    title: 'Thinking with a digital twin',
+    id: 'digital-twins', module: 'operations', level: 'Advanced', minutes: 15, icon: 'sensor',
     summary: 'Spot faults by comparing expected with measured, and run a fair experiment.',
     objectives: ['Use residuals to tell a fault from noise', 'Balance missed leaks against false alarms', 'Design a what-if experiment with a baseline'],
     live: (s) => [['Kinondoni measured', f0(s.zones['Z-KIN'].meterFlow), 'm³/h'], ['Kinondoni expected', f0(s.zones['Z-KIN'].expected), 'm³/h'], ['Active alarms', f0(s.totals.activeAlarms), '']],
@@ -290,5 +281,7 @@ export const LESSONS = [
   },
 ];
 
+/** Titles and page links live in catalog.js, which the app shell can load without the lessons. */
+export const LESSONS = CATALOG.map((c) => ({ ...c, ...CONTENT.find((l) => l.id === c.id) }));
+
 export const lessonById = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
-export const lessonForPage = (path) => LESSONS.find((l) => l.page === path) ?? null;

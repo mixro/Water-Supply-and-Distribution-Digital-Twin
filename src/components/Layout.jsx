@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
-import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon, X, LayoutGrid } from 'lucide-react';
+import { Menu, Pause, Play, Bell, SkipForward, Sun, Moon, X, LayoutGrid, GraduationCap, ArrowRight } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext.jsx';
 import Logo from './Logo.jsx';
 import LiveTicker from './LiveTicker.jsx';
 import { NAV, TITLES } from './nav.js';
+import { lessonForPage } from '../learn/catalog.js';
 import { useSim, SPEEDS } from '../sim/SimulationContext.jsx';
 import { fmtTime, fmtDate } from '../sim/time.js';
 
@@ -23,6 +24,7 @@ export default function Layout() {
   }, [loc.pathname]);
 
   const base = '/' + (loc.pathname.split('/')[1] ?? '');
+  const lesson = lessonForPage(base);
   const title = TITLES[base] ?? 'AquaTwin';
   useEffect(() => {
     document.title = `${title} · AquaTwin`;
@@ -126,6 +128,11 @@ export default function Layout() {
         </header>
         <LiveTicker />
         <main className="content page-enter" key={base}>
+          {lesson && (
+            <Link to={`/learn/${lesson.id}`} className="lesson-hint">
+              <GraduationCap /> <span>Learn how this works: <strong>Lesson {lesson.n}, {lesson.title}</strong></span> <ArrowRight />
+            </Link>
+          )}
           <Outlet />
         </main>
         <nav className="bottom-nav" aria-label="Quick navigation">

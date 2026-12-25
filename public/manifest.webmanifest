@@ -12,7 +12,7 @@
   "orientation": "any",
   "background_color": "#07101d",
   "theme_color": "#0b1626",
-  "categories": ["utilities", "productivity", "business"],
+  "categories": ["education", "utilities"],
   "prefer_related_applications": false,
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
@@ -22,6 +22,7 @@
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
+    { "name": "Learning Center", "short_name": "Learn", "url": "/learn", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Network Twin", "short_name": "Network", "url": "/network", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Simulation Center", "short_name": "Simulate", "url": "/simulation", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Alarms & Events", "short_name": "Alarms", "url": "/alarms", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }

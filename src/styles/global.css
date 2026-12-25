@@ -780,6 +780,11 @@ fieldset.plain:disabled { opacity: 0.6; }
 .goals .no { border-color: color-mix(in srgb, var(--crit) 60%, var(--border)); }
 .goals .no svg { color: var(--crit-text); }
 
+.lesson-hint { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 9px; max-width: 100%; padding: 7px 13px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--water) 40%, var(--border)); background: var(--panel); color: var(--text-2); font-size: 13px; }
+.lesson-hint:hover { text-decoration: none; border-color: var(--water); }
+.lesson-hint strong { color: var(--text); font-weight: 600; }
+.lesson-hint svg { width: 16px; height: 16px; flex: none; color: var(--tint-text); }
+
 @media (max-width: 760px) {
   .quiz-options { grid-template-columns: 1fr; }
   .model-body { grid-template-columns: 1fr; }
