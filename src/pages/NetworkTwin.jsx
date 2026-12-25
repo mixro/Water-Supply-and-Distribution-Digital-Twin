@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSim } from '../sim/SimulationContext.jsx';
 import NetworkMap from '../components/network/NetworkMap.jsx';
@@ -10,6 +10,7 @@ import Inspector from '../components/network/Inspector.jsx';
 import EnergyByZone from '../components/EnergyByZone.jsx';
 import { Card, PageIntro } from '../components/ui.jsx';
 import { zoneEnergy, energyBreakdown } from '../sim/analytics.js';
+import { useUpright } from '../theme/useMediaQuery.js';
 import { Map as MapIcon } from 'lucide-react';
 import { iconForAsset } from '../components/icons/assetIcons.js';
 import { f0, f2 } from '../utils/format.js';
@@ -70,6 +71,13 @@ export default function NetworkTwin() {
   const viewParam = params.get('view');
   const [view, setView] = useState(VIEWS.some((v) => v.id === viewParam) ? viewParam : DEFAULT_VIEW);
   const [basemap, setBasemap] = useState('canvas');
+  const upright = useUpright();
+  const inspector = useRef(null);
+  // on a small screen the inspector is below the drawing, so bring it into view
+  const pick = (id) => {
+    setSelected(id);
+    if (id && upright) requestAnimationFrame(() => inspector.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   return (
     <>
@@ -77,18 +85,17 @@ export default function NetworkTwin() {
         title="Network twin"
         icon={MapIcon}
         right={
-          <div className="seg" role="group" aria-label="Map layers">
+          <div className="seg layer-seg" role="group" aria-label="Map layers">
             {LAYERS.map((l) => (
-              <button key={l.id} className={layers[l.id] ? 'on' : ''} onClick={() => setLayers({ ...layers, [l.id]: !layers[l.id] })}>
+              <button key={l.id} className={layers[l.id] ? 'on' : ''} aria-pressed={layers[l.id]} onClick={() => setLayers({ ...layers, [l.id]: !layers[l.id] })}>
                 {l.label}
               </button>
             ))}
           </div>
         }
       >
-        Water moving from the treatment works through the high-lift and booster stations, into service reservoirs and out
-        through the distribution feeders to each district. Droplet speed follows the modelled pipe velocity; their number
-        follows the flow rate.
+        Water moves from the treatment works through pumping stations and reservoirs to each district. Faster droplets mean
+        faster flow, and more droplets mean more water.
       </PageIntro>
 
       <div className="grid g-main-side">
@@ -105,9 +112,9 @@ export default function NetworkTwin() {
           </div>
           <div style={{ padding: 10 }}>
             {view === 'map' ? (
-              <GeoMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} basemap={basemap} height={600} focus={focus} />
+              <GeoMap sim={sim} selected={selected} onSelect={pick} layers={layers} basemap={basemap} height={600} focus={focus} />
             ) : (
-              <NetworkMap sim={sim} selected={selected} onSelect={setSelected} layers={layers} />
+              <NetworkMap sim={sim} selected={selected} onSelect={pick} layers={layers} />
             )}
           </div>
           <div className="legend" style={{ padding: '0 16px 14px' }}>
@@ -119,9 +126,11 @@ export default function NetworkTwin() {
             <span className="muted">Line width ∝ pipe diameter{view === 'map' ? ' · positions approximate' : ''}</span>
           </div>
         </Card>
+        <div ref={inspector} className="inspector-slot">
         <Card icon={selected ? iconForAsset(selected) : 'energy'} tone={selected ? 'water' : 'energy'} title={selected ? 'Asset inspector' : 'Water journey & energy'} right={selected && <button className="btn sm" onClick={() => setSelected(null)}>Close</button>}>
           {selected ? <Inspector id={selected} /> : <JourneyPanel sim={sim} />}
         </Card>
+        </div>
       </div>
 
       <Card icon="zone" title="Energy embedded in each m³ delivered, by district" sub="48 h average specific energy of every stage on the supply path, grossed up for water lost before the customer tap">

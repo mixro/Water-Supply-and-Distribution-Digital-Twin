@@ -1,9 +1,16 @@
-.netmap-scroll { overflow-x: auto; border-radius: 10px; -webkit-overflow-scrolling: touch; }
 .twin-view > .seg { align-self: flex-start; }
 .netmap { width: 100%; display: block; border-radius: 10px; user-select: none; }
 .netmap .map-label { font-size: 11px; letter-spacing: 0.3em; fill: #2f6a96; font-weight: 600; text-anchor: middle; }
 .netmap .map-label.river { font-size: 9px; fill: #2b5d85; }
 
+/* phone layout: larger type, because the drawing is shown at a little under its own size */
+.netmap.tall { max-width: 500px; margin: 0 auto; }
+.netmap.tall .node-name { font-size: 13px; }
+.netmap.tall .node-val { font-size: 12.5px; }
+.netmap.tall .map-label.river { font-size: 11px; letter-spacing: 0.16em; text-anchor: start; }
+
+.netmap .map-river { fill: none; stroke: var(--map-river); stroke-linecap: round; opacity: 0.8; }
+.netmap .plant-link { fill: none; stroke: var(--pipe-core); stroke-width: 5; }
 .netmap .pipe { cursor: pointer; }
 .netmap .pipe-hit { fill: none; stroke: transparent; }
 .netmap .pipe-shell { fill: none; stroke: #050c16; stroke-linecap: round; }
