@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, Clock, GraduationCap, FlaskConical } from 'lucide-react';
-import { IconTile, PageIntro, Tabs } from '../components/ui.jsx';
+import { ArrowRight, BookOpen, CircleCheck, Clock, RotateCcw, GraduationCap, FlaskConical } from 'lucide-react';
+import { IconTile, Meter, PageIntro, Tabs } from '../components/ui.jsx';
 import { LESSONS, MODULES, lessonById } from '../learn/lessons.jsx';
 import { GLOSSARY } from '../learn/glossary.js';
+import { resetProgress, useProgress } from '../learn/progress.js';
 
 const TABS = [{ id: 'lessons', label: 'Lessons' }, { id: 'glossary', label: 'Glossary' }];
 
-function LessonCard({ lesson, n }) {
+function LessonCard({ lesson, n, done }) {
   return (
     <Link to={`/learn/${lesson.id}`} className="card lesson-card">
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -19,12 +20,14 @@ function LessonCard({ lesson, n }) {
       <div className="lesson-meta">
         <span><Clock /> {lesson.minutes} min</span>
         <span>{lesson.level}</span>
+        {done && <span className="done"><CircleCheck /> Complete</span>}
       </div>
     </Link>
   );
 }
 
 function Lessons() {
+  const { lessonDone } = useProgress();
   return MODULES.map((m, i) => (
     <section key={m.id} className="col" style={{ gap: 12 }}>
       <div>
@@ -32,7 +35,7 @@ function Lessons() {
         <p className="muted small" style={{ margin: '2px 0 0' }}>{m.text}</p>
       </div>
       <div className="lesson-grid">
-        {LESSONS.filter((l) => l.module === m.id).map((l) => <LessonCard key={l.id} lesson={l} n={LESSONS.indexOf(l) + 1} />)}
+        {LESSONS.filter((l) => l.module === m.id).map((l) => <LessonCard key={l.id} lesson={l} n={LESSONS.indexOf(l) + 1} done={lessonDone(l.id)} />)}
       </div>
     </section>
   ));
@@ -64,7 +67,12 @@ function Glossary() {
 export default function Learn() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'lessons';
+  const { lessonDone, any } = useProgress();
+  const [confirming, setConfirming] = useState(false);
   const total = LESSONS.reduce((a, l) => a + l.minutes, 0);
+  const done = LESSONS.filter((l) => lessonDone(l.id)).length;
+  const next = LESSONS.find((l) => !lessonDone(l.id));
+  const n = next ? LESSONS.indexOf(next) + 1 : 0;
 
   return (
     <>
@@ -75,17 +83,37 @@ export default function Learn() {
 
       <div className="card learn-hero">
         <div>
-          <h2>Start with the journey of water</h2>
-          <p>{LESSONS.length} short lessons, about {Math.round(total / 60)} hours in all. No background needed for Part 1.</p>
+          <h2>{!next ? 'You have completed every lesson' : done ? `Next: ${next.title}` : 'Start with the journey of water'}</h2>
+          <p>
+            {done
+              ? next ? next.summary : 'Put it to work in the Simulation Center.'
+              : `${LESSONS.length} short lessons, about ${Math.round(total / 60)} hours in all. No background needed for Part 1.`}
+          </p>
+          <div className="learn-progress">
+            <Meter value={done} max={LESSONS.length} />
+            <span className="small">{done} of {LESSONS.length} lessons complete</span>
+          </div>
         </div>
         <div className="row wrap">
-          <Link to={`/learn/${LESSONS[0].id}`} className="btn primary"><BookOpen /> Start lesson 1 <ArrowRight /></Link>
+          {next && <Link to={`/learn/${next.id}`} className="btn primary"><BookOpen /> {done ? 'Continue with' : 'Start'} lesson {n} <ArrowRight /></Link>}
           <Link to="/simulation" className="btn"><FlaskConical /> Simulation Center</Link>
         </div>
       </div>
 
       <Tabs tabs={TABS} value={tab} onChange={(id) => setParams(id === 'lessons' ? {} : { tab: id }, { replace: true })} />
       {tab === 'lessons' ? <Lessons /> : <Glossary />}
+
+      <div className="row wrap small muted">
+        <span>Progress is saved in this browser only.</span>
+        {any && !confirming && <button className="btn sm ghost" onClick={() => setConfirming(true)}><RotateCcw /> Reset progress</button>}
+        {any && confirming && (
+          <>
+            <span>Clear all progress on this device?</span>
+            <button className="btn sm danger" onClick={() => { resetProgress(); setConfirming(false); }}>Clear it</button>
+            <button className="btn sm" onClick={() => setConfirming(false)}>Keep it</button>
+          </>
+        )}
+      </div>
     </>
   );
 }

@@ -5,6 +5,8 @@ import { useSim } from '../sim/SimulationContext.jsx';
 import { Card, PageIntro } from '../components/ui.jsx';
 import { Readouts } from '../learn/parts.jsx';
 import { LESSONS, MODULES, lessonById } from '../learn/lessons.jsx';
+import Quiz from '../learn/Quiz.jsx';
+import { useProgress } from '../learn/progress.js';
 import NotFound from './NotFound.jsx';
 
 function LivePanel({ lesson }) {
@@ -19,6 +21,7 @@ function LivePanel({ lesson }) {
 }
 
 function LessonBody({ lesson }) {
+  const { lessonDone } = useProgress();
   const i = LESSONS.indexOf(lesson);
   const prev = LESSONS[i - 1];
   const next = LESSONS[i + 1];
@@ -47,6 +50,7 @@ function LessonBody({ lesson }) {
           <Card icon={Check} tone="good" title="Remember">
             <ul className="ticks">{lesson.takeaways.map((o) => <li key={o}><Check /> {o}</li>)}</ul>
           </Card>
+          <Quiz lessonId={lesson.id} />
           <nav className="lesson-nav" aria-label="Lesson navigation">
             {prev ? <Link to={`/learn/${prev.id}`} className="btn"><ArrowLeft /> {prev.title}</Link> : <span />}
             {next ? <Link to={`/learn/${next.id}`} className="btn primary">{next.title} <ArrowRight /></Link> : <Link to="/simulation" className="btn primary">Simulation Center <ArrowRight /></Link>}
@@ -58,7 +62,7 @@ function LessonBody({ lesson }) {
             {LESSONS.map((l, k) => (
               <li key={l.id}>
                 <Link to={`/learn/${l.id}`} className={l === lesson ? 'on' : ''} aria-current={l === lesson ? 'page' : undefined}>
-                  <span className="lesson-num">{k + 1}</span> {l.title}
+                  <span className={`lesson-num ${lessonDone(l.id) ? 'done' : ''}`}>{lessonDone(l.id) ? <Check aria-label="Completed" /> : k + 1}</span> {l.title}
                 </Link>
               </li>
             ))}
