@@ -23,7 +23,7 @@
   ],
   "shortcuts": [
     { "name": "Network Twin", "short_name": "Network", "url": "/network", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Scenario Lab", "short_name": "Scenarios", "url": "/scenarios", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Simulation Center", "short_name": "Simulate", "url": "/simulation", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Alarms & Events", "short_name": "Alarms", "url": "/alarms", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

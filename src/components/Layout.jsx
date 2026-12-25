@@ -84,7 +84,7 @@ export default function Layout() {
           <div className="page-title">{title}</div>
           <span className="sim-pill hide-sm">Simulated data</span>
           {sim.scenario.label && (
-            <Link to="/scenarios" className="scenario-pill hide-sm" title={sim.scenario.label}>
+            <Link to="/simulation" className="scenario-pill hide-sm" title={sim.scenario.label}>
               Scenario: {sim.scenario.label}
             </Link>
           )}

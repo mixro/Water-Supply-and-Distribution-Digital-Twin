@@ -15,7 +15,7 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 |---|---|
 | **Overview** | KPIs (24 h kWh/m³, production, consumption, NRW, storage, MW, cost, alarms), live mini-map, supply/demand and energy trends, DMA status, event log |
 | **Network Twin** | Geographic Leaflet map (dark, streets or satellite basemap) with assets at approximate real positions across Dar es Salaam and the Coast Region, plus a schematic view. Animated flow: droplet speed follows modelled pipe velocity and droplet count follows flow; spinning pump impellers, live tank levels, pressure halos, leak markers, asset inspector with pump overrides and leak injection; embedded energy per m³ by district |
-| **Scenario Lab** | 11 stackable scenarios with adjustable parameters: pumping station failure, grid power outage, trunk main burst, distribution burst, drought, heat wave, population growth, leakage reduction, pressure management (PRVs), pump refurbishment and tariff change. Runs a 24/48 h what-if (baseline vs scenario from the same state and seed, in a Web Worker) comparing kWh/m³, energy cost, delivered and unserved demand, losses, NRW, pressure, storage and alarms, with charts and key findings; or applies the scenario to the live twin |
+| **Simulation Center** | 11 stackable scenarios with adjustable parameters: pumping station failure, grid power outage, trunk main burst, distribution burst, drought, heat wave, population growth, leakage reduction, pressure management (PRVs), pump refurbishment and tariff change. Runs a 24/48 h what-if (baseline vs scenario from the same state and seed, in a Web Worker) comparing kWh/m³, energy cost, delivered and unserved demand, losses, NRW, pressure, storage and alarms, with charts and key findings; or applies the scenario to the live twin |
 | **Treatment Plants** | Process train, output vs capacity, turbidity / chlorine / pH against targets, availability scenarios |
 | **Pumping Stations** | Pump and system curves with the live operating point, efficiency curve, pump-set condition data, AUTO/ON/OFF overrides |
 | **Reservoirs & Tanks** | Animated tank gauges, inflow/outflow, time-to-empty, retention, 48 h level trends |
@@ -30,7 +30,7 @@ pumps, reservoirs and pipelines to consumers, and computes the energy used per c
 
 AquaTwin is a Progressive Web App. On Android (Chrome) use **Install app** from the menu or the install prompt; on
 iPhone/iPad (Safari) use **Share → Add to Home Screen**. It then opens full screen in its own window (standalone, no
-browser bar), with its own icon, splash colours and shortcuts to the Network Twin, Scenario Lab and Alarms.
+browser bar), with its own icon, splash colours and shortcuts to the Network Twin, Simulation Center and Alarms.
 
 - `public/manifest.webmanifest`: name, icons (incl. maskable), `display: standalone`, theme colours, shortcuts
 - `public/sw.js`: caches the app shell and every build asset (listed at build time by `vite.config.js`), so the app

@@ -83,7 +83,7 @@ function ParamControl({ p, value, onChange }) {
   );
 }
 
-export default function Scenarios() {
+export default function SimulationCenter() {
   const { sim, actions } = useSim();
   const [stack, setStack] = useState([{ id: 'pump-failure', params: defaultParams(PRESETS[0]) }]);
   const [hours, setHours] = useState(48);
@@ -132,7 +132,7 @@ export default function Scenarios() {
 
   return (
     <>
-      <PageIntro title="Scenario lab" icon={FlaskConical}>
+      <PageIntro title="Simulation center" icon={FlaskConical}>
         Stress-test the network and evaluate improvements. Pick one or more scenarios, tune them, then run a what-if that
         simulates the next 24 or 48 hours twice from the current state (baseline and scenario) and compares the outcome.
         Or apply the scenario to the live twin and watch the map, storage and alarms react in real time.
