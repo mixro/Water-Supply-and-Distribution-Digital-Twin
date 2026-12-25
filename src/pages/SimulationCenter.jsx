@@ -5,7 +5,7 @@ import { useSim } from '../sim/SimulationContext.jsx';
 import { PRESETS, defaultParams, applyStack } from '../sim/scenarios.js';
 import { AnyIcon, Card, PageIntro, Status, IconTile, Tabs } from '../components/ui.jsx';
 import { TimeChart } from '../components/charts.jsx';
-import GeoMap from '../components/network/GeoMap.jsx';
+import TwinView from '../components/network/TwinView.jsx';
 import ExercisePanel, { ExerciseGrid } from '../learn/ExercisePanel.jsx';
 import { EXERCISES, EXERCISE_START, exerciseById } from '../learn/exercises.js';
 import { recordExercise, useProgress } from '../learn/progress.js';
@@ -299,7 +299,7 @@ function Simulator({ exercise, initial }) {
       )}
 
       {!exercise && <Card icon="pipe" title="Live twin" sub={liveLabel ? `Running: ${liveLabel}` : 'Normal operation · apply a scenario to see the network react'}>
-        <GeoMap sim={sim} layers={{ flow: true, labels: true, pressure: true }} height={460} />
+        <TwinView sim={sim} layers={{ flow: true, labels: true, pressure: true }} height={460} />
       </Card>}
     </>
   );

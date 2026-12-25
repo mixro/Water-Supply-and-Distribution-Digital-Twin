@@ -5,8 +5,8 @@ import { reservoirs, zones, plants, byId } from '../sim/network.js';
 import { Card, Kpi, Status, Meter, PageIntro } from '../components/ui.jsx';
 import { TimeChart } from '../components/charts.jsx';
 import EventFeed from '../components/EventFeed.jsx';
-import GeoMap from '../components/network/GeoMap.jsx';
-import { mapHref } from '../components/assetLinks.jsx';
+import TwinView from '../components/network/TwinView.jsx';
+import { twinHref } from '../components/assetLinks.jsx';
 import AssetIcon from '../components/icons/AssetIcon.jsx';
 import { f0, f1, f2, compact, tzs } from '../utils/format.js';
 
@@ -54,7 +54,7 @@ export default function Overview() {
       <div className="grid g-main-side">
         <Card icon="pipe" title="Live network" sub="Water moving from source to tap across the city · click an asset to open the full twin" right={<Link to="/network" className="small">Open network twin</Link>} flush>
           <div style={{ padding: 10 }}>
-            <GeoMap sim={sim} onSelect={(id) => id && navigate(mapHref(id))} layers={{ flow: true, labels: false, pressure: true }} height={470} />
+            <TwinView sim={sim} onSelect={(id) => id && navigate(twinHref(id))} layers={{ flow: true, labels: false, pressure: true }} height={470} />
           </div>
         </Card>
         <Card icon="reservoir" title="Reservoirs & tanks" right={<Link to="/reservoirs" className="small">Details</Link>}>

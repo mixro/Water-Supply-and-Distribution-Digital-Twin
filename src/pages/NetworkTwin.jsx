@@ -5,6 +5,7 @@ import NetworkMap from '../components/network/NetworkMap.jsx';
 import GeoMap from '../components/network/GeoMap.jsx';
 import { BASEMAPS } from '../sim/geo.js';
 import { byId } from '../sim/network.js';
+import { ViewSwitch, VIEWS, DEFAULT_VIEW } from '../components/network/TwinView.jsx';
 import Inspector from '../components/network/Inspector.jsx';
 import EnergyByZone from '../components/EnergyByZone.jsx';
 import { Card, PageIntro } from '../components/ui.jsx';
@@ -51,7 +52,7 @@ function JourneyPanel({ sim }) {
         </tbody>
       </table>
       <div className="small muted">
-        Click any plant, pump station, reservoir, pipe or district on the map to inspect it, change pump modes or inject a leak.
+        Click any plant, pump station, reservoir, pipe or district to inspect it, change pump modes or inject a leak.
       </div>
       <div className="tiny muted">Most energy-intensive DMA: <strong style={{ color: 'var(--text)' }}>{rows.sort((a, c) => c.perDelivered - a.perDelivered)[0].zone.name}</strong></div>
     </div>
@@ -66,7 +67,8 @@ export default function NetworkTwin() {
   const [selected, setSelected] = useState(focus);
   useEffect(() => { if (focus) setSelected(focus); }, [focus]);
   const [layers, setLayers] = useState({ flow: true, labels: true, pressure: true, truth: false });
-  const [view, setView] = useState('map');
+  const viewParam = params.get('view');
+  const [view, setView] = useState(VIEWS.some((v) => v.id === viewParam) ? viewParam : DEFAULT_VIEW);
   const [basemap, setBasemap] = useState('canvas');
 
   return (
@@ -92,10 +94,7 @@ export default function NetworkTwin() {
       <div className="grid g-main-side">
         <Card flush>
           <div className="row wrap" style={{ padding: '10px 10px 0', justifyContent: 'space-between' }}>
-            <div className="seg" role="group" aria-label="View">
-              <button className={view === 'map' ? 'on' : ''} onClick={() => setView('map')}>Geographic map</button>
-              <button className={view === 'schematic' ? 'on' : ''} onClick={() => setView('schematic')}>Schematic</button>
-            </div>
+            <ViewSwitch value={view} onChange={setView} />
             {view === 'map' && (
               <div className="seg" role="group" aria-label="Basemap">
                 {Object.entries(BASEMAPS).map(([k, b]) => (
