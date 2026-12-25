@@ -467,12 +467,22 @@ table.t tbody tr { transition: background 0.2s; }
 .kpi:has(.kpi-spark) .foot { padding-right: 104px; }
 
 /* ---------- simulation center ---------- */
-.scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.scenario-card { text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 14px; display: flex; flex-direction: column; gap: 4px; position: relative; }
-.scenario-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-.scenario-card.selected { border-color: var(--water); box-shadow: 0 0 0 1px var(--water) inset, 0 12px 30px -16px rgba(34, 211, 238, 0.5); }
-.scenario-check { margin-top: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
-.scenario-check.on { color: var(--water); }
+.console { border-color: color-mix(in srgb, var(--water) 38%, var(--border)); scroll-margin-top: calc(var(--topbar-h) + 44px); }
+.console-pick { display: flex; flex-direction: column; gap: 10px; }
+.console-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.console-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.scenario-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 11px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text-2); font: 500 13px var(--font); text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.scenario-chip:hover:not(:disabled) { border-color: var(--water); color: var(--text); }
+.scenario-chip.on { border-color: var(--water); background: color-mix(in srgb, var(--water) 14%, var(--panel)); color: var(--text); }
+.scenario-chip:disabled { cursor: default; }
+.scenario-chip > svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+.scenario-chip.on > svg { color: var(--tint-text); }
+.console-body { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); align-items: start; }
+.console-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.console-run { display: flex; flex-direction: column; gap: 10px; }
+.run-btn { height: 42px; font-size: 14px; font-weight: 600; }
+.stack-item > p { margin: 8px 0 12px; line-height: 1.5; }
 .stack-item { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); animation: rise 0.3s ease backwards; }
 .sticky-card { position: sticky; top: calc(var(--topbar-h) + 44px); align-self: start; }
 .scenario-banner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(251, 179, 21, 0.45); background: rgba(251, 179, 21, 0.08); color: var(--warn-text); font-size: 13px; }
@@ -626,7 +636,6 @@ table.t tbody tr { transition: background 0.2s; }
   .kpi:not(.hero):has(.kpi-spark) .foot { padding-right: 0; }
 
   .pump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .scenario-grid { grid-template-columns: 1fr; }
   .geomap { height: 440px !important; }
   .netmap-wrap, .netmap { max-height: 70vh; }
   .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -763,7 +772,6 @@ table.t tbody tr { transition: background 0.2s; }
 .quiz-option.picked { border-color: var(--water); box-shadow: 0 0 0 1px var(--water) inset; }
 fieldset.plain { border: 0; margin: 0; padding: 0; min-width: 0; }
 fieldset.plain:disabled { opacity: 0.6; }
-.scenario-card:disabled { cursor: default; }
 .exercise-panel { border-color: color-mix(in srgb, var(--water) 45%, var(--border)); }
 #exercise { scroll-margin-top: calc(var(--topbar-h) + 44px); }
 .exercise-brief { margin: 0 0 18px; font-size: 15px; line-height: 1.65; color: var(--text-2); max-width: 78ch; }
@@ -786,6 +794,11 @@ fieldset.plain:disabled { opacity: 0.6; }
 .lesson-hint svg { width: 16px; height: 16px; flex: none; color: var(--tint-text); }
 
 @media (max-width: 760px) {
+  .console-group { grid-template-columns: 1fr; gap: 6px; }
+  .console-body { grid-template-columns: 1fr; scroll-margin-top: calc(var(--topbar-h) + 44px); }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .scenario-chip { flex: none; min-height: 40px; }
   .quiz-options { grid-template-columns: 1fr; }
   .model-body { grid-template-columns: 1fr; }
   .journey { grid-template-columns: repeat(3, minmax(0, 1fr)); }

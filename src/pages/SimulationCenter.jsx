@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { FlaskConical, Play, Radio, RotateCcw, Layers, ClipboardList, Lightbulb, Loader2, X } from 'lucide-react';
+import { FlaskConical, Play, Radio, RotateCcw, Layers, ClipboardList, Lightbulb, Loader2, X, Check, Plus } from 'lucide-react';
 import { useSim } from '../sim/SimulationContext.jsx';
-import { PRESETS, KIND_LABEL, defaultParams, applyStack } from '../sim/scenarios.js';
-import { Card, PageIntro, Status, IconTile, Tabs } from '../components/ui.jsx';
+import { PRESETS, defaultParams, applyStack } from '../sim/scenarios.js';
+import { AnyIcon, Card, PageIntro, Status, IconTile, Tabs } from '../components/ui.jsx';
 import { TimeChart } from '../components/charts.jsx';
 import GeoMap from '../components/network/GeoMap.jsx';
 import ExercisePanel, { ExerciseGrid } from '../learn/ExercisePanel.jsx';
@@ -26,6 +26,8 @@ const METRICS = [
   { key: 'peakKw', label: 'Peak electrical load', unit: 'kW', fmt: f0, better: 'lower' },
   { key: 'critical', label: 'Critical alarms raised', unit: '', fmt: f0, better: 'lower' },
 ];
+
+const GROUP_LABEL = { risk: 'Incidents', demand: 'Demand', improve: 'Improvements', cost: 'Cost' };
 
 function verdict(m, b, s) {
   const diff = s - b;
@@ -153,74 +155,70 @@ function Simulator({ exercise, initial }) {
         />
       )}
 
-      {showBuilder && <div className="grid g-main-side">
-        <div className="col" style={{ gap: 18 }}>
-          {grouped.map(({ k, items }) => (
-            <div key={k}>
-              <div className="nav-section" style={{ padding: '0 0 8px' }}>{{ risk: 'Incidents & failures', demand: 'Demand', improve: 'Improvements', cost: 'Cost' }[k]}</div>
-              <div className="scenario-grid">
-                {items.map((p) => {
-                  const on = stack.some((x) => x.id === p.id);
-                  const [kind, label] = KIND_LABEL[p.kind];
-                  return (
-                    <button key={p.id} className={`card scenario-card ${on ? 'selected' : ''}`} onClick={() => toggle(p)} aria-pressed={on} disabled={isLocked(p.id)}>
-                      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <IconTile icon={p.icon} tone={p.kind === 'risk' ? 'crit' : p.kind === 'improve' ? 'good' : p.kind === 'cost' ? 'energy' : 'warn'} size={34} />
-                        <Status kind={kind}>{label}</Status>
-                      </div>
-                      <strong style={{ marginTop: 10, display: 'block' }}>{p.title}</strong>
-                      <span className="small muted">{p.summary}</span>
-                      <span className={`scenario-check ${on ? 'on' : ''}`}>{isLocked(p.id) ? 'Fixed for this exercise' : on ? 'Selected' : 'Add to scenario'}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <Card icon={Layers} id="scenario-stack" title="Scenario stack" sub={stack.length ? `${stack.length} selected · combined in order` : 'Select scenarios to combine'} className="sticky-card">
-          {stack.length === 0 && <div className="empty">Nothing selected yet.</div>}
-          <div className="col" style={{ gap: 14 }}>
-            {stack.map((s) => {
-              const p = PRESETS.find((x) => x.id === s.id);
-              return (
-                <div key={s.id} className="stack-item">
-                  <div className="row" style={{ justifyContent: 'space-between' }}>
-                    <strong className="cell-icon small"><IconTile icon={p.icon} size={24} />{p.title}</strong>
-                    {!isLocked(s.id) && <button className="btn icon ghost sm" onClick={() => toggle(p)} aria-label={`Remove ${p.title}`}><X /></button>}
-                  </div>
-                  <fieldset className="plain col" style={{ gap: 10, marginTop: 8 }} disabled={isLocked(s.id)}>
-                    {p.params.map((pp) => (
-                      <ParamControl key={pp.key} p={pp} value={s.params[pp.key]} onChange={(v) => setParam(s.id, pp.key, v)} />
-                    ))}
-                  </fieldset>
+      {showBuilder && (
+        <Card icon={Layers} id="scenario-stack" title="Set up the simulation" className="console" sub={stack.length ? `${stack.length} scenario${stack.length > 1 ? 's' : ''} selected${stack.length > 1 ? ', combined in order' : ''}` : 'Choose at least one scenario to start'}>
+          <div className="console-pick">
+            {grouped.map(({ k, items }) => (
+              <div key={k} className="console-group" role="group" aria-label={GROUP_LABEL[k]}>
+                <span className="console-label">{GROUP_LABEL[k]}</span>
+                <div className="chips">
+                  {items.map((p) => {
+                    const on = stack.some((x) => x.id === p.id);
+                    return (
+                      <button key={p.id} type="button" className={`scenario-chip ${on ? 'on' : ''}`} onClick={() => toggle(p)} aria-pressed={on} disabled={isLocked(p.id)} title={isLocked(p.id) ? 'Fixed for this exercise' : p.summary}>
+                        <AnyIcon icon={p.icon} size={16} /> {p.title} {on ? <Check /> : <Plus />}
+                      </button>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-          <div className="col" style={{ gap: 10, marginTop: 16 }}>
-            {!exercise && <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span className="small muted">What-if horizon</span>
-              <div className="seg">
-                {[24, 48].map((h) => <button key={h} className={hours === h ? 'on' : ''} onClick={() => setHours(h)}>{h} h</button>)}
               </div>
-            </div>}
-            <button className="btn primary" disabled={!stack.length || running} onClick={run}>
-              {running ? <Loader2 className="spin" /> : <Play />} {running ? 'Simulating…' : `Run what-if (${hours} h)`}
-            </button>
-            <button className="btn" disabled={!stack.length} onClick={applyLive}><Radio /> Apply to live twin</button>
-            <button className="btn ghost" onClick={actions.resetScenario}><RotateCcw /> Reset live twin</button>
-            {error && <div className="small" style={{ color: 'var(--crit-text)' }}>{error}</div>}
+            ))}
+          </div>
+
+          <div className="console-body" id="scenario-settings">
+            <div className="console-settings">
+              {stack.length === 0 && <div className="empty">Nothing selected yet. Choose a scenario above to see its settings.</div>}
+              {stack.map((s) => {
+                const p = PRESETS.find((x) => x.id === s.id);
+                return (
+                  <div key={s.id} className="stack-item">
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <strong className="cell-icon small"><IconTile icon={p.icon} size={24} />{p.title}</strong>
+                      {!isLocked(s.id) && <button className="btn icon ghost sm" onClick={() => toggle(p)} aria-label={`Remove ${p.title}`}><X /></button>}
+                    </div>
+                    <p className="small muted">{p.summary}</p>
+                    <fieldset className="plain col" style={{ gap: 10 }} disabled={isLocked(s.id)}>
+                      {p.params.map((pp) => (
+                        <ParamControl key={pp.key} p={pp} value={s.params[pp.key]} onChange={(v) => setParam(s.id, pp.key, v)} />
+                      ))}
+                    </fieldset>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="console-run">
+              {!exercise && <div className="row" style={{ justifyContent: 'space-between' }}>
+                <span className="small muted">Simulate the next</span>
+                <div className="seg" role="group" aria-label="What-if horizon">
+                  {[24, 48].map((h) => <button key={h} className={hours === h ? 'on' : ''} onClick={() => setHours(h)}>{h} h</button>)}
+                </div>
+              </div>}
+              <button className="btn primary run-btn" disabled={!stack.length || running} onClick={run}>
+                {running ? <Loader2 className="spin" /> : <Play />} {running ? 'Simulating…' : `Run what-if (${hours} h)`}
+              </button>
+              <button className="btn" disabled={!stack.length} onClick={applyLive}><Radio /> Apply to live twin</button>
+              <button className="btn ghost" onClick={actions.resetScenario}><RotateCcw /> Reset live twin</button>
+              {error && <div className="small" style={{ color: 'var(--crit-text)' }}>{error}</div>}
+            </div>
           </div>
         </Card>
-      </div>}
+      )}
 
       {showBuilder && stack.length > 0 && (
         <div className="mobile-actionbar" role="region" aria-label="Scenario actions">
           <span><strong>{stack.length}</strong> selected</span>
-          <button className="btn sm" onClick={() => document.getElementById('scenario-stack')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Adjust</button>
-          <button className="btn sm primary" disabled={running} onClick={() => { run(); setTimeout(() => document.getElementById('scenario-stack')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}>
+          <button className="btn sm" onClick={() => document.getElementById('scenario-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Adjust</button>
+          <button className="btn sm primary" disabled={running} onClick={() => { run(); setTimeout(() => document.getElementById('scenario-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}>
             {running ? <Loader2 className="spin" /> : <Play />} Run {hours} h
           </button>
         </div>
@@ -326,9 +324,8 @@ export default function SimulationCenter() {
   return (
     <>
       <PageIntro title="Simulation center" icon={FlaskConical}>
-        Test the network safely before anyone touches the real one. Pick one or more scenarios, tune them, then run a what-if that
-        simulates the next 24 or 48 hours twice from the current state (baseline and scenario) and compares the outcome.
-        Or apply the scenario to the live twin and watch the map, storage and alarms react in real time.
+        Pick a scenario, adjust it and run it. The simulation compares the result with normal operation, or you can apply it
+        to the live twin and watch the network react.
       </PageIntro>
 
       {liveLabel && (
